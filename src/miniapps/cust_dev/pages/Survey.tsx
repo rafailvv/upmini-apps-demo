@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SURVEY_CONFIG } from '../utils/surveyConfig';
@@ -8,9 +8,30 @@ import { submitToAPI } from '../utils/storage';
 import { runSanityTests } from '../utils/multiSelection';
 import { SectionHeader } from '../components/SectionHeader';
 import { Pill } from '../components/Pill';
-import { QuestionField } from '../components/QuestionField';
+import { OTHER_OPTION, QuestionField } from '../components/QuestionField';
 import { isTelegramMiniApp, initTelegramMiniApp, hideSurveyCloseButton } from '../../../utils/telegramUtils';
 import '../styles.css';
+
+const FREE_TOOLS = 'Не плачу, использую только бесплатные решения';
+const freeQuestions = new Set(['willing_to_pay_more', 'value_for_money', 'must_have', 'switching_threshold']);
+const paidQuestions = new Set(['current_solution_missing', 'additional_payment_willingness']);
+
+function isPricingQuestionVisible(id: string, payment: unknown): boolean {
+  if (id === 'current_payment') return true;
+  if (!payment) return false;
+  return payment === FREE_TOOLS ? freeQuestions.has(id) : paidQuestions.has(id);
+}
+
+type SurveyWebApp = {
+  ready(): void;
+  expand(): void;
+  colorScheme?: 'light' | 'dark';
+  sendData?(data: string): void;
+};
+
+function getSurveyWebApp(): SurveyWebApp | undefined {
+  return window.Telegram?.WebApp as SurveyWebApp | undefined;
+}
 
 export default function Survey() {
   const [currentStep, setCurrentStep] = useState(0);
@@ -27,6 +48,8 @@ export default function Survey() {
     return "light";
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
+  const [otherAnswers, setOtherAnswers] = useState<Record<string, string>>({});
 
   const form = useForm<SurveyFormData>({
     resolver: zodResolver(SurveySchema),
@@ -42,7 +65,7 @@ export default function Survey() {
     // Настраиваем кнопку "Закрыть" для страницы Survey
     //setupSurveyCloseButton();
     
-    const tg = (window as any).Telegram?.WebApp;
+    const tg = getSurveyWebApp();
     if (tg) {
       tg.ready();
       if (isTelegramMiniApp()) tg.expand();
@@ -111,29 +134,11 @@ export default function Survey() {
   async function handleNext() {
     const step = steps[currentStep];
     
-    // Кастомная логика для 4-го шага (pricing)
-    if (currentStep === 3) {
-      const currentPayment = form.getValues('current_payment');
-      
-      // Определяем какие поля нужно валидировать в зависимости от выбора
-      let fieldsToValidate: string[] = ['current_payment'];
-      
-      if (currentPayment === 'Не плачу, использую только бесплатные решения') {
-        // Для бесплатных пользователей
-        fieldsToValidate.push('willing_to_pay_more', 'value_for_money', 'must_have', 'switching_threshold');
-      } else if (currentPayment && currentPayment !== 'Не плачу, использую только бесплатные решения') {
-        // Для платных пользователей
-        fieldsToValidate.push('current_solution_missing', 'additional_payment_willingness');
-      }
-      
-      const isValid = await form.trigger(fieldsToValidate as any);
-      if (!isValid) return;
-    } else {
-      // Обычная валидация для остальных шагов
-      const fields = step.questions.map((q: any) => q.id as keyof SurveyFormData);
-      const isValid = await form.trigger(fields as any);
-      if (!isValid) return;
-    }
+    const payment = form.getValues('current_payment');
+    const fields = step.questions
+      .filter(({ id }) => step.id !== 'pricing' || isPricingQuestionVisible(id, payment))
+      .map(({ id }) => id);
+    if (!await form.trigger(fields)) return;
 
     persistTimingForStep(step.id);
     if (currentStep < totalSteps - 1) {
@@ -159,16 +164,12 @@ export default function Survey() {
   }
 
   function buildPayload(values: SurveyFormData) {
-    // Собираем пользовательские вводы из localStorage
-    const otherInputs: Record<string, string> = {};
-    for (const step of SURVEY_CONFIG.steps) {
-      for (const q of step.questions) {
-        const otherInput = localStorage.getItem(`custdev_other_${q.id}`);
-        if (otherInput) {
-          otherInputs[q.id] = otherInput;
-        }
-      }
-    }
+    const otherInputs = Object.fromEntries(Object.entries(otherAnswers)
+      .filter(([id, answer]) => {
+        const selection = values[id];
+        return answer.trim() && (Array.isArray(selection) ? selection.includes(OTHER_OPTION) : selection === OTHER_OPTION);
+      })
+      .map(([id, answer]) => [id, answer.trim()]));
 
     return {
       meta: {
@@ -186,34 +187,39 @@ export default function Survey() {
   }
 
   async function handleSubmit() {
-    if (isSubmitting) return; // Предотвращаем повторную отправку
-    
+    if (submitting.current) return;
+    submitting.current = true;
     setIsSubmitting(true);
-    const values = form.getValues();
-    const payload = buildPayload(values);
 
     try {
-      // Отправляем данные на API
-      await submitToAPI(values);
-      
-      // Также отправляем полный payload в Telegram если доступно
-      const tg = (window as any).Telegram?.WebApp;
-      if (tg) {
-        tg.sendData?.(JSON.stringify(payload));
-        // Не закрываем мини-приложение автоматически
+      if (!await form.trigger(steps[currentStep].questions.map(({ id }) => id))) return;
+      const values = { ...form.getValues() };
+      for (const key of [...freeQuestions, ...paidQuestions]) {
+        if (!isPricingQuestionVisible(key, values.current_payment)) delete values[key];
       }
+      const payload = buildPayload(values);
+      const answers = { ...values };
+      for (const [id, answer] of Object.entries(payload.otherInputs)) {
+        const selection = values[id];
+        answers[id] = Array.isArray(selection)
+          ? selection.map((option) => option === OTHER_OPTION ? answer : option)
+          : answer;
+      }
+      await submitToAPI(answers);
 
-      // Данные не сохраняются, очистка не нужна
-      
-      // Показываем экран завершения
       setCurrentStep(totalSteps);
-      
+      try {
+        getSurveyWebApp()?.sendData?.(JSON.stringify(payload));
+      } catch (error) {
+        console.warn('Telegram не принял копию ответа', error);
+      }
     } catch (error) {
       console.error('Ошибка при отправке формы:', error);
       
       // Оставляем ответы на экране, чтобы пользователь мог повторить отправку
       alert('Произошла ошибка при отправке данных. Попробуйте еще раз.');
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   }
@@ -236,7 +242,6 @@ export default function Survey() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">Шаг {Math.min(currentStep + 1, totalSteps)} из {totalSteps}</h2>
             <div className="flex items-center gap-2">
-              <Pill>Анонимно</Pill>
               <Pill>~5 минут</Pill>
             </div>
           </div>
@@ -252,34 +257,17 @@ export default function Survey() {
             <div>
               <SectionHeader title={StepView.title} description={StepView.description} />
               <div className="space-y-4">
-                {StepView.questions.map((q: any) => {
-                  // Условная логика для 4-го шага (pricing)
-                  if (currentStep === 3) { // 4-й шаг (индекс 3)
-                    const currentPayment = form.watch('current_payment');
-                    
-                    // Показываем только первый вопрос, пока не выбран ответ
-                    if (!currentPayment) {
-                      if (q.id !== 'current_payment') {
-                        return null;
-                      }
-                    }
-                    // Если выбрано "Не плачу, использую только бесплатные решения"
-                    else if (currentPayment === 'Не плачу, использую только бесплатные решения') {
-                      // Показываем вопросы для бесплатных пользователей
-                      if (q.id === 'current_solution_missing' || q.id === 'additional_payment_willingness') {
-                        return null;
-                      }
-                    }
-                    // Если выбрано что-то другое (платные пользователи)
-                    else {
-                      // Показываем вопросы для платных пользователей
-                      if (q.id === 'willing_to_pay_more' || q.id === 'value_for_money' || q.id === 'must_have' || q.id === 'switching_threshold') {
-                        return null;
-                      }
-                    }
-                  }
-                  
-                  return <QuestionField key={q.id} q={q} control={form.control} errors={form.formState.errors} />;
+                {StepView.questions
+                  .filter(({ id }) => StepView.id !== 'pricing' || isPricingQuestionVisible(id, form.watch('current_payment')))
+                  .map((q) => {
+                  return <QuestionField
+                    key={q.id}
+                    q={q}
+                    control={form.control}
+                    errors={form.formState.errors}
+                    otherAnswer={otherAnswers[q.id] ?? ''}
+                    onOtherAnswerChange={(answer) => setOtherAnswers((previous) => ({ ...previous, [q.id]: answer }))}
+                  />;
                 })}
               </div>
 

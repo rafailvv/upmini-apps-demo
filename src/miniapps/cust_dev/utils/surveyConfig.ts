@@ -4,7 +4,7 @@ import { QuestionType } from '../types/survey';
 // Конфиг анкетирования (адаптирован под ваши 15 вопросов)
 export const SURVEY_CONFIG: SurveyConfig = {
   title: "Анкета для Upmini.app",
-  subtitle: "Займёт 3–5 минут. Ответы анонимны и будут использованы только для анализа продукта.",
+  subtitle: "Займёт 3–5 минут. При запуске из Telegram вместе с ответами сохраняются ID и имя пользователя.",
   brand: {
     name: "Upmini.app",
     logoUrl: "/images/upminiapp_logo.png",

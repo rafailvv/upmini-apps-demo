@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { addToGlobalCart, getGlobalCart, subscribeToCartUpdates, removeFromGlobalCart, updateGlobalCartItemWithData, updateCartItemCommentWithAddons } from './MenuList';
+import { addToGlobalCart, getGlobalCart, subscribeToCartUpdates, removeFromGlobalCart, updateGlobalCartItem, updateCartItemCommentWithAddons } from '../utils/cart';
 import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { getFavorites, subscribeToFavoritesUpdates, toggleFavorite as toggleGlobalFavorite } from '../utils/favoritesManager';
 import { getAddonsForItem, calculateAddonsPrice, getRecommendedItemsForItem, getTagsForItem, type Addon, type MenuItem, type Tag } from '../utils/dataLoader';
@@ -170,7 +170,7 @@ export const ItemDetail: React.FC<ItemDetailProps> = ({ item }) => {
       // Сохраняем текущие данные во временное хранилище
       saveTempItemData(item.id, selectedAddons, comment);
     } else {
-      updateGlobalCartItemWithData(item.id, cartQuantity - 1, comment, selectedAddons);
+      updateGlobalCartItem(item.id, cartQuantity - 1, comment, selectedAddons);
     }
   };
 

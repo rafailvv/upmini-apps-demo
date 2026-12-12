@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { CompletedMeal } from '../nutritionTypes';
 import '../styles.css';
 import './Schedule.css';
-
-
 
 interface CompletedWorkout {
   date: string;
@@ -15,24 +14,21 @@ interface CompletedWorkout {
   originalPlannedYear?: number;
 }
 
+type CompletedTask =
+  | (CompletedWorkout & { type: 'workout'; displayDate: Date })
+  | (CompletedMeal & { type: 'meal'; displayDate: Date });
+
 const Schedule: React.FC = () => {
   const navigate = useNavigate();
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  // const [lastCompletedWorkout, setLastCompletedWorkout] = useState<any>(null);
   const [completedWorkouts, setCompletedWorkouts] = useState<CompletedWorkout[]>([]);
   const [, setPlannedDay] = useState<number | null>(null); // День, на который планировалась тренировка
   const [showCompletedWorkouts, setShowCompletedWorkouts] = useState<number | null>(null); // День, для которого показываем выполненные тренировки
   const [userName, setUserName] = useState<string>(''); // Имя пользователя
   const [activeFilter, setActiveFilter] = useState<'all' | 'workouts' | 'nutrition'>('all');
 
-  // Загружаем информацию о последней завершенной тренировке и всех выполненных тренировках при монтировании компонента
   useEffect(() => {
-    // const savedWorkout = localStorage.getItem('lastCompletedWorkout');
-    // if (savedWorkout) {
-    //   setLastCompletedWorkout(JSON.parse(savedWorkout));
-    // }
-
     // Загружаем все выполненные тренировки
     const savedCompletedWorkouts = localStorage.getItem('completedWorkouts');
     if (savedCompletedWorkouts) {
@@ -41,32 +37,17 @@ const Schedule: React.FC = () => {
 
     // Загружаем имя пользователя из localStorage
     const userData = localStorage.getItem('userData');
-    console.log('=== USER DATA DEBUG ===');
-    console.log('Raw userData from localStorage:', userData);
-    
     if (userData) {
       try {
-        const parsedUserData = JSON.parse(userData);
-        console.log('Parsed user data:', parsedUserData);
-        
-        if (parsedUserData.firstName || parsedUserData.lastName) {
-          const fullName = `${parsedUserData.firstName || ''} ${parsedUserData.lastName || ''}`.trim();
-          console.log('Full name constructed:', fullName);
-          setUserName(fullName || 'Пользователь');
-        } else {
-          console.log('No first name or last name found, using default');
-          setUserName('Пользователь');
-        }
-      } catch (error) {
-        console.error('Ошибка при загрузке данных пользователя:', error);
+        const { firstName, lastName } = JSON.parse(userData);
+        const fullName = `${firstName || ''} ${lastName || ''}`.trim();
+        setUserName(fullName || 'Пользователь');
+      } catch {
         setUserName('Пользователь');
       }
     } else {
-      console.log('No userData found in localStorage');
       setUserName('Пользователь');
     }
-    console.log('Final userName state:', userName);
-    console.log('========================');
   }, []);
 
   // Автоматическая прокрутка к текущему месяцу при загрузке
@@ -254,9 +235,9 @@ const Schedule: React.FC = () => {
   };
 
   // Функция для получения всех выполненных задач за определенный день (тренировки + питание)
-  const getCompletedTasksForDay = (day: number): any[] => {
+  const getCompletedTasksForDay = (day: number): CompletedTask[] => {
     const currentYear = new Date().getFullYear();
-    const tasks: any[] = [];
+    const tasks: CompletedTask[] = [];
     
     // Добавляем тренировки
     const workouts = completedWorkouts.filter(workout => {
@@ -294,9 +275,9 @@ const Schedule: React.FC = () => {
     // Добавляем питание
     const nutritionData = localStorage.getItem('nutritionData');
     if (nutritionData) {
-      const meals = JSON.parse(nutritionData);
+      const meals: CompletedMeal[] = JSON.parse(nutritionData);
       
-      const dayMeals = meals.filter((meal: any) => {
+      const dayMeals = meals.filter(meal => {
         const mealDate = new Date(meal.date);
         const mealDay = mealDate.getDate();
         const mealMonth = mealDate.getMonth();
@@ -307,13 +288,13 @@ const Schedule: React.FC = () => {
                mealYear === currentYear;
       });
       
-             dayMeals.forEach((meal: any) => {
-         tasks.push({
-           ...meal,
-           type: 'meal',
-           displayDate: new Date(meal.date)
-         });
-       });
+      dayMeals.forEach(meal => {
+        tasks.push({
+          ...meal,
+          type: 'meal',
+          displayDate: new Date(meal.date)
+        });
+      });
     }
     
     // Сортируем по времени выполнения
@@ -684,7 +665,7 @@ const Schedule: React.FC = () => {
               {(() => {
                 const nutritionData = localStorage.getItem('nutritionData');
                 if (nutritionData) {
-                  const meals = JSON.parse(nutritionData);
+                  const meals: CompletedMeal[] = JSON.parse(nutritionData);
                   return meals.length;
                 }
                 return 0;

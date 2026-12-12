@@ -196,7 +196,7 @@ export const Quiz: React.FC = () => {
   };
 
 
-  const startQuiz = (_topic: string) => {
+  const startQuiz = () => {
     setShowStartScreen(false);
     setShowIntroScreen(true);
   };
@@ -274,7 +274,7 @@ export const Quiz: React.FC = () => {
       document.execCommand('copy');
       setShareMessage('Результат скопирован в буфер обмена!');
       setShowShareNotification(true);
-    } catch (err) {
+    } catch {
       setShareMessage('Не удалось скопировать. Текст: ' + text);
       setShowShareNotification(true);
     }
@@ -332,7 +332,7 @@ export const Quiz: React.FC = () => {
               <span className="quiz-info-value">5 мин</span>
             </div>
           </div>
-          <button className="quiz-start-button" onClick={() => startQuiz('Общие знания')}>
+          <button className="quiz-start-button" onClick={startQuiz}>
             Начать квиз
           </button>
         </div>

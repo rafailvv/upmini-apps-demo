@@ -6,116 +6,15 @@ import { Sidebar } from '../components/Sidebar';
 import { getCategories, getMenuItems, calculateAddonsPrice, getTagsForItem, type Category, type MenuItem } from '../utils/dataLoader';
 import { clearAllTempData } from '../utils/tempDataManager';
 import { loadThemeSettings, applyThemeSettings } from '../utils/themeLoader';
+import { useCart, addToGlobalCart, removeFromGlobalCart } from '../utils/cart';
 import '../styles.css';
-
-interface CartItem {
-  id: number;
-  name: string;
-  price: number;
-  quantity: number;
-  addons?: string[];
-  image?: string;
-  comment?: string;
-  selectedAddons?: number[];
-}
-
-// Глобальное состояние корзины
-let globalCart: CartItem[] = [];
-let cartUpdateCallbacks: (() => void)[] = [];
-
-export const addToGlobalCart = (item: MenuItem, comment?: string, selectedAddons?: number[]) => {
-  const existingItem = globalCart.find(cartItem => cartItem.id === item.id);
-
-  if (existingItem) {
-    existingItem.quantity += 1;
-  } else {
-    globalCart.push({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      quantity: 1,
-      image: item.image,
-      comment: comment || '',
-      selectedAddons: selectedAddons || []
-    });
-  }
-
-  // Уведомляем все компоненты об обновлении корзины
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const getGlobalCart = (): CartItem[] => {
-  return [...globalCart];
-};
-
-export const clearGlobalCart = () => {
-  globalCart = [];
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const updateGlobalCartItem = (itemId: number, newQuantity: number) => {
-  if (newQuantity <= 0) {
-    globalCart = globalCart.filter(item => item.id !== itemId);
-  } else {
-    globalCart = globalCart.map(item =>
-      item.id === itemId ? { ...item, quantity: newQuantity } : item
-    );
-  }
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const updateGlobalCartItemWithData = (itemId: number, newQuantity: number, comment?: string, selectedAddons?: number[]) => {
-  if (newQuantity <= 0) {
-    globalCart = globalCart.filter(item => item.id !== itemId);
-  } else {
-    globalCart = globalCart.map(item =>
-      item.id === itemId ? { 
-        ...item, 
-        quantity: newQuantity,
-        comment: comment !== undefined ? comment : item.comment,
-        selectedAddons: selectedAddons !== undefined ? selectedAddons : item.selectedAddons
-      } : item
-    );
-  }
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const removeFromGlobalCart = (itemId: number) => {
-  globalCart = globalCart.filter(item => item.id !== itemId);
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const updateCartItemComment = (itemId: number, comment: string) => {
-  globalCart = globalCart.map(item =>
-    item.id === itemId ? { ...item, comment } : item
-  );
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const updateCartItemCommentWithAddons = (itemId: number, comment: string, selectedAddons?: number[]) => {
-  globalCart = globalCart.map(item =>
-    item.id === itemId ? { 
-      ...item, 
-      comment,
-      selectedAddons: selectedAddons !== undefined ? selectedAddons : item.selectedAddons
-    } : item
-  );
-  cartUpdateCallbacks.forEach(callback => callback());
-};
-
-export const subscribeToCartUpdates = (callback: () => void) => {
-  cartUpdateCallbacks.push(callback);
-  return () => {
-    cartUpdateCallbacks = cartUpdateCallbacks.filter(cb => cb !== callback);
-  };
-};
 
 export const MenuList: React.FC = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState('');
   const [favorites, setFavorites] = useState<{ [key: number]: boolean }>({});
   const [searchQuery, setSearchQuery] = useState('');
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useCart();
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -125,7 +24,7 @@ export const MenuList: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const lastScrollTop = useRef<number>(0);
   const lastCategoryChange = useRef<number>(0);
-  const isManualClick = useRef<boolean>(false);
+  const clickedCategory = useRef<string | null>(null);
 
   // Создаем объект для быстрой проверки товаров в корзине
   const cartItemsMap = cart.reduce((acc, item) => {
@@ -133,31 +32,9 @@ export const MenuList: React.FC = () => {
     return acc;
   }, {} as { [key: number]: number });
 
-  // Подписываемся на обновления корзины
   useEffect(() => {
-    const unsubscribeCart = subscribeToCartUpdates(() => {
-      setCart(getGlobalCart());
-
-
-    });
-
-    // Подписываемся на обновления избранного
-    const unsubscribeFavorites = subscribeToFavoritesUpdates(() => {
-      setFavorites(getFavorites());
-    });
-
-    // Инициализируем корзину
-    setCart(getGlobalCart());
-
-    // Инициализируем избранное
     setFavorites(getFavorites());
-
-
-
-    return () => {
-      unsubscribeCart();
-      unsubscribeFavorites();
-    };
+    return subscribeToFavoritesUpdates(() => setFavorites(getFavorites()));
   }, []);
 
   // Инициализация Telegram MiniApp
@@ -215,31 +92,14 @@ export const MenuList: React.FC = () => {
     }
   }, [categories, selectedCategory]);
 
-  // Скролл к активной категории при изменении selectedCategory
+  // При ручном выборе вкладка уже видна. При прокрутке центрируем только последнюю активную категорию.
   useEffect(() => {
-    if (selectedCategory && categoriesNavRef.current && !isManualClick.current) {
-      // Даем время на рендеринг
-      setTimeout(() => {
-        scrollToActiveCategory(selectedCategory);
-      }, 100);
-    }
-    
-    // Сбрасываем флаг ручного клика
-    if (isManualClick.current) {
-      setTimeout(() => {
-        isManualClick.current = false;
-      }, 200);
-    }
+    const clicked = clickedCategory.current;
+    clickedCategory.current = null;
+    if (!selectedCategory || clicked === selectedCategory) return;
+    const timer = setTimeout(() => scrollToActiveCategory(selectedCategory), 100);
+    return () => clearTimeout(timer);
   }, [selectedCategory]);
-
-  // Принудительный скролл к активной категории после загрузки
-  useEffect(() => {
-    if (categories.length > 0 && categoriesNavRef.current) {
-      setTimeout(() => {
-        scrollToActiveCategory(selectedCategory);
-      }, 500);
-    }
-  }, [categories]);
 
   // Функция для обрезки текста
   const truncateText = (text: string, maxLength: number): string => {
@@ -307,7 +167,7 @@ export const MenuList: React.FC = () => {
   // Функция для скролла к секции
   const scrollToSection = (categoryId: string) => {
     console.log('Клик по категории:', categoryId);
-    isManualClick.current = true; // Устанавливаем флаг ручного клика
+    clickedCategory.current = categoryId;
     setSelectedCategory(categoryId);
     
     const section = sectionRefs.current[categoryId];
@@ -485,11 +345,6 @@ export const MenuList: React.FC = () => {
           console.log('Переключение на категорию:', currentSection, 'при скролле:', scrollTop, 'направление:', scrollDirection);
           setSelectedCategory(currentSection);
           lastCategoryChange.current = now;
-          
-          // Автоматически скроллим к активной категории
-          setTimeout(() => {
-            scrollToActiveCategory(currentSection);
-          }, 100);
         } else if (!currentSection && categories.length > 0) {
           // Если не определили секцию, но есть категории, используем первую
           const firstCategory = categories[0];
@@ -497,11 +352,6 @@ export const MenuList: React.FC = () => {
             console.log('Используем первую категорию:', firstCategory.id);
             setSelectedCategory(firstCategory.id);
             lastCategoryChange.current = now;
-            
-            // Автоматически скроллим к активной категории
-            setTimeout(() => {
-              scrollToActiveCategory(firstCategory.id);
-            }, 100);
           }
         }
       });

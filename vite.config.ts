@@ -8,7 +8,8 @@ export default defineConfig({
     {
       name: 'handle-html5-routing',
       configurePreviewServer(server) {
-        server.middlewares.use((req: any, _res, next) => {
+        server.middlewares.use((req, _res, next) => {
+          if (!req.url) return next()
           // If request starts with /miniapp/, strip the prefix so assets are served correctly
           if (req.url.startsWith('/miniapp/')) {
             // e.g., /miniapp/assets/... -> /assets/...

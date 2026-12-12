@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { Sidebar } from '../components/Sidebar';
-import { getGlobalCart, subscribeToCartUpdates } from './MenuList';
+import { useCart } from '../utils/cart';
 import { getPastOrders, type PastOrder } from '../utils/dataLoader';
 import '../styles.css';
 
@@ -10,7 +10,7 @@ export const PastOrders: React.FC = () => {
   const navigate = useNavigate();
   const [pastOrders, setPastOrders] = useState<PastOrder[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [cart, setCart] = useState<any[]>([]);
+  const cart = useCart();
   const [loading, setLoading] = useState(true);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [closingOrderId, setClosingOrderId] = useState<string | null>(null);
@@ -18,18 +18,6 @@ export const PastOrders: React.FC = () => {
   // Инициализация Telegram MiniApp
   useEffect(() => {
     initTelegramMiniApp();
-  }, []);
-
-  // Подписываемся на обновления корзины
-  useEffect(() => {
-    const unsubscribe = subscribeToCartUpdates(() => {
-      setCart(getGlobalCart());
-    });
-    
-    // Инициализируем корзину
-    setCart(getGlobalCart());
-    
-    return unsubscribe;
   }, []);
 
   // Загружаем данные о прошлых заказах

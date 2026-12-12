@@ -2,12 +2,6 @@ import categoriesData from '../data/categories.json';
 import menuItemsData from '../data/menuItems.json';
 import tagsData from '../data/tags.json';
 
-console.log('=== IMPORTS DEBUG ===');
-console.log('categoriesData import:', categoriesData);
-console.log('menuItemsData import:', menuItemsData);
-console.log('tagsData import:', tagsData);
-console.log('========================');
-
 export interface Category {
   id: string;
   name: string;
@@ -58,47 +52,22 @@ export interface PastOrder {
   }[];
 }
 
-// Загружаем категории
-export const getCategories = (): Category[] => {
-  console.log('=== CATEGORIES DEBUG ===');
-  console.log('categoriesData:', categoriesData);
-  console.log('categoriesData type:', typeof categoriesData);
-  console.log('categoriesData length:', Array.isArray(categoriesData) ? categoriesData.length : 'not array');
-  console.log('categoriesData[0]:', Array.isArray(categoriesData) ? categoriesData[0] : 'not array');
-  console.log('========================');
-  return categoriesData as Category[];
+type CatalogItem = Omit<MenuItem, 'size' | 'stock'> & {
+  size?: string;
+  weight?: string;
+  stock?: number;
 };
 
-// Загружаем все товары
-export const getMenuItems = (): MenuItem[] => {
-  console.log('=== DATA_LOADER DEBUG ===');
-  console.log('menuItemsData:', menuItemsData);
-  console.log('Первые 3 элемента:', menuItemsData.slice(0, 3));
-  console.log('Тип данных:', typeof menuItemsData);
-  console.log('Длина массива:', menuItemsData.length);
-  
-  const result = (menuItemsData as any[]).map(item => ({
+export const getCategories = (): Category[] => categoriesData;
+
+export const getMenuItems = (): MenuItem[] =>
+  menuItemsData.map((item: CatalogItem) => ({
     ...item,
     size: item.size || item.weight || 'one size',
-    stock: item.stock || 0
-  })) as MenuItem[];
-  
-  console.log('Результат после обработки:', result.slice(0, 3));
-  console.log('========================');
-  
-  return result;
-};
+    stock: item.stock ?? 0,
+  }));
 
-// Загружаем все теги
-export const getTags = (): Tag[] => {
-  http://localhost:4173/miniapp/clothing_store  console.log('=== TAGS DEBUG ===');
-  console.log('tagsData:', tagsData);
-  console.log('tagsData type:', typeof tagsData);
-  console.log('tagsData length:', Array.isArray(tagsData) ? tagsData.length : 'not array');
-  console.log('tagsData[0]:', Array.isArray(tagsData) ? tagsData[0] : 'not array');
-  console.log('========================');
-  return tagsData as Tag[];
-};
+export const getTags = (): Tag[] => tagsData;
 
 // Получаем тег по ID
 export const getTagById = (id: number): Tag | undefined => {

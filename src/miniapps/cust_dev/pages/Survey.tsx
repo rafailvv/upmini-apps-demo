@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SURVEY_CONFIG } from '../utils/surveyConfig';
 import { SurveySchema } from '../utils/validation';
+import type { SurveyPayload } from '../types/survey';
 import type { SurveyFormData } from '../utils/validation';
 import { submitToAPI } from '../utils/storage';
 import { runSanityTests } from '../utils/multiSelection';
@@ -150,7 +151,7 @@ export default function Survey() {
 
   useTelegramBack(currentStep > 0 && currentStep < totalSteps ? handleBack : undefined, isSubmitting);
 
-  function buildPayload(values: SurveyFormData) {
+  function buildPayload(values: SurveyFormData): SurveyPayload {
     const otherInputs = Object.fromEntries(Object.entries(otherAnswers)
       .filter(([id, answer]) => {
         const selection = values[id];

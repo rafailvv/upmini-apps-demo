@@ -28,129 +28,6 @@ export function isTelegramMiniApp(): boolean {
   return isTelegram && isMobile;
 }
 
-// Настройка кнопки "Закрыть" для страницы Survey
-export function setupSurveyCloseButton(): void {
-  if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-    console.log('Setting up Survey close button');
-    
-    // Скрываем MainButton
-    window.Telegram.WebApp.MainButton.hide();
-    
-    // Показываем BackButton как кнопку "Закрыть"
-    window.Telegram.WebApp.BackButton.show();
-    
-    // Обработчик кнопки "Закрыть"
-    window.Telegram.WebApp.BackButton.onClick(() => {
-      console.log('Survey close button clicked - closing MiniApp');
-      if (window.Telegram?.WebApp) {
-        window.Telegram.WebApp.close();
-      }
-    });
-  }
-}
-
-// Скрытие кнопки "Закрыть" при выходе со страницы Survey
-export function hideSurveyCloseButton(): void {
-  if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-    console.log('Hiding Survey close button');
-    window.Telegram.WebApp.BackButton.hide();
-  }
-}
-
-// Настройка кнопки "Назад" для квиза
-export function setupQuizBackButton(): void {
-  if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-    console.log('Setting up Quiz back button');
-    
-    // Показываем BackButton
-    window.Telegram.WebApp.BackButton.show();
-    
-    // Обработчик кнопки "Назад" для квиза
-    window.Telegram.WebApp.BackButton.onClick(() => {
-      console.log('Quiz back button clicked - going back in history');
-      window.history.back();
-    });
-  }
-}
-
-// Скрытие кнопки "Назад" для квиза
-export function hideQuizBackButton(): void {
-  if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-    console.log('Hiding Quiz back button');
-    window.Telegram.WebApp.BackButton.hide();
-  }
-}
-
-// Управление кнопкой "Назад" в Telegram MiniApp
-export function setupTelegramBackButton(): void {
-  if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-    // Проверяем состояние кнопки при изменении истории
-    const checkBackButtonState = () => {
-      const currentPath = window.location.pathname;
-      console.log('Checking back button state for path:', currentPath);
-      
-      // Проверяем, находимся ли мы на странице Survey
-      const isSurveyPage = currentPath.includes('/cust_dev') || currentPath.includes('/survey');
-      
-      if (currentPath === '/' || currentPath === '/miniapp/menu') {
-        // Если мы на главной странице или в меню, скрываем кнопку "Назад"
-        console.log('On main page - hiding back button, showing close button');
-        if (window.Telegram?.WebApp) {
-          window.Telegram.WebApp.BackButton.hide();
-        }
-      } else if (isSurveyPage) {
-        // На странице Survey показываем кнопку "Закрыть"
-        console.log('On survey page - showing close button');
-        if (window.Telegram?.WebApp) {
-          window.Telegram.WebApp.BackButton.show();
-        }
-      } else {
-        // Иначе показываем кнопку "Назад"
-        console.log('On sub-page - showing back button');
-        if (window.Telegram?.WebApp) {
-          window.Telegram.WebApp.BackButton.show();
-        }
-      }
-    };
-    
-    // Обработчик кнопки "Назад"
-    window.Telegram.WebApp.BackButton.onClick(() => {
-      console.log('Back button clicked');
-      console.log('Current history length:', window.history.length);
-      console.log('Current pathname:', window.location.pathname);
-      
-      // Проверяем текущий путь
-      const currentPath = window.location.pathname;
-      const isSurveyPage = currentPath.includes('/cust_dev') || currentPath.includes('/survey');
-      
-      if (currentPath === '/' || currentPath === '/miniapp/menu' || isSurveyPage) {
-        // Если мы на главной странице, в меню или на странице Survey, закрываем MiniApp
-        console.log('Closing MiniApp - on main page or survey');
-        if (window.Telegram?.WebApp) {
-          window.Telegram.WebApp.close();
-        }
-      } else {
-        // Иначе возвращаемся назад
-        console.log('Going back in history');
-        window.history.back();
-      }
-    });
-    
-    // Проверяем состояние при загрузке
-    checkBackButtonState();
-    
-    // Слушаем изменения истории
-    window.addEventListener('popstate', checkBackButtonState);
-    
-    // Слушаем изменения пути
-    const originalPushState = history.pushState;
-    history.pushState = function(...args) {
-      originalPushState.apply(history, args);
-      setTimeout(checkBackButtonState, 100);
-    };
-  }
-}
-
 // Сохранение данных пользователя из Telegram в localStorage
 export function saveTelegramUserData(): void {
   console.log('=== SAVE TELEGRAM USER DATA ===');
@@ -214,8 +91,6 @@ export function initTelegramMiniApp(): void {
         console.log('Fullscreen requested');
       }
       
-      // Настраиваем кнопку "Назад"
-      setupTelegramBackButton();
       
       // Добавляем отступ для хедера
       const header = document.querySelector('.header');

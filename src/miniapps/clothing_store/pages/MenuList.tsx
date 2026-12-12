@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { initTelegramMiniApp, setupTelegramBackButton, isTelegramMiniApp } from '../../../utils/telegramUtils';
+import { initTelegramMiniApp, isTelegramMiniApp } from '../../../utils/telegramUtils';
 import { getFavorites, subscribeToFavoritesUpdates, toggleFavorite as toggleGlobalFavorite } from '../utils/favoritesManager';
 import { Sidebar } from '../components/Sidebar';
 import { getCategories, getMenuItems, calculateAddonsPrice, getTagsForItem, type Category, type MenuItem } from '../utils/dataLoader';
@@ -163,7 +163,6 @@ export const MenuList: React.FC = () => {
   // Инициализация Telegram MiniApp
   useEffect(() => {
     initTelegramMiniApp();
-    setupTelegramBackButton();
   }, []);
 
   // Загрузка и применение темы

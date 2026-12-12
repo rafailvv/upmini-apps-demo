@@ -5,7 +5,7 @@ import { QuizQuestionScreen } from './pages/QuizQuestionScreen';
 import { QuizResultScreen } from './pages/QuizResultScreen';
 import { QuizReviewScreen } from './pages/QuizReviewScreen';
 import { ShareNotification } from './components/ShareNotification';
-import { setupQuizBackButton, hideQuizBackButton } from '../../utils/telegramUtils';
+import { useTelegramBack } from '../../utils/useTelegramBack';
 import './styles.css';
 
 export interface QuizQuestion {
@@ -118,20 +118,6 @@ export const Quiz: React.FC = () => {
     }
     return () => clearTimeout(timer);
   }, [timeLeft, quizStarted, showResults]);
-
-  // Настройка кнопки "Назад" от Telegram
-  useEffect(() => {
-    if (quizStarted || showResults || showReviewScreen) {
-      setupQuizBackButton();
-    } else {
-      hideQuizBackButton();
-    }
-
-    // Очистка при размонтировании
-    return () => {
-      hideQuizBackButton();
-    };
-  }, [quizStarted, showResults, showReviewScreen]);
 
   const handleAnswer = (answer: number | number[] | string | number[][]) => {
     const newAnswers = [...answers];
@@ -295,6 +281,30 @@ export const Quiz: React.FC = () => {
     
     document.body.removeChild(textarea);
   };
+
+  useTelegramBack(showStartScreen ? undefined : () => {
+    if (showShareNotification) {
+      setShowShareNotification(false);
+    } else if (showReviewScreen) {
+      handleBackFromReview();
+    } else if (showIntroScreen) {
+      backToStart();
+    } else if (showResults) {
+      setShowResults(false);
+      if (timeLeft === 0) {
+        setQuizStarted(false);
+        setShowStartScreen(true);
+        setCurrentQuestionIndex(0);
+        setTimeLeft(300);
+        setAnswers([]);
+      }
+    } else if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    } else {
+      setQuizStarted(false);
+      setShowIntroScreen(true);
+    }
+  });
 
   if (showStartScreen) {
     return <QuizStartScreen onStart={startQuiz} />;

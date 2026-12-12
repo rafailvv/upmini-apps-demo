@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addToGlobalCart, getGlobalCart, subscribeToCartUpdates, removeFromGlobalCart, updateGlobalCartItemWithData, updateCartItemCommentWithAddons } from './MenuList';
-import { initTelegramMiniApp, setupTelegramBackButton } from '../../../utils/telegramUtils';
+import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { getFavorites, subscribeToFavoritesUpdates, toggleFavorite as toggleGlobalFavorite } from '../utils/favoritesManager';
 import { getAddonsForItem, calculateAddonsPrice, getRecommendedItemsForItem, getTagsForItem, type Addon, type MenuItem, type Tag } from '../utils/dataLoader';
 import { saveTempItemData, getTempItemData, clearTempItemData } from '../utils/tempDataManager';
@@ -137,7 +137,6 @@ export const ItemDetail: React.FC<ItemDetailProps> = ({ item }) => {
   // Инициализация Telegram MiniApp
   useEffect(() => {
     initTelegramMiniApp();
-    setupTelegramBackButton();
   }, []);
 
   const handleAddonToggle = (addonId: number) => {

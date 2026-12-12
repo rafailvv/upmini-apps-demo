@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getGlobalCart, updateGlobalCartItem, subscribeToCartUpdates } from './MenuList';
-import { initTelegramMiniApp, setupTelegramBackButton } from '../../../utils/telegramUtils';
+import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { calculateAddonsPrice, getAddons } from '../utils/dataLoader';
 import '../styles.css';
 
@@ -38,7 +38,6 @@ export const Cart: React.FC = () => {
   // Инициализация Telegram MiniApp
   useEffect(() => {
     initTelegramMiniApp();
-    setupTelegramBackButton();
   }, []);
 
   const updateQuantity = (itemId: number, newQuantity: number) => {

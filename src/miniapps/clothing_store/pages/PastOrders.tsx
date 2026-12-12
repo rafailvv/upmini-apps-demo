@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { initTelegramMiniApp, setupTelegramBackButton } from '../../../utils/telegramUtils';
+import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { Sidebar } from '../components/Sidebar';
 import { getGlobalCart, subscribeToCartUpdates } from './MenuList';
 import { getPastOrders, type PastOrder } from '../utils/dataLoader';
@@ -18,7 +18,6 @@ export const PastOrders: React.FC = () => {
   // Инициализация Telegram MiniApp
   useEffect(() => {
     initTelegramMiniApp();
-    setupTelegramBackButton();
   }, []);
 
   // Подписываемся на обновления корзины

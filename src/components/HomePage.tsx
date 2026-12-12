@@ -1,9 +1,11 @@
+import { useTelegramBack } from '../utils/useTelegramBack';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { miniappRegistry } from '../utils/miniappRegistry';
 import '../styles/home.css';
 
 export const HomePage: React.FC = () => {
+  useTelegramBack();
   const navigate = useNavigate();
   const miniapps = miniappRegistry.getAll();
 

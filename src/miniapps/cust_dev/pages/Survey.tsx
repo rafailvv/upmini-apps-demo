@@ -9,7 +9,8 @@ import { runSanityTests } from '../utils/multiSelection';
 import { SectionHeader } from '../components/SectionHeader';
 import { Pill } from '../components/Pill';
 import { OTHER_OPTION, QuestionField } from '../components/QuestionField';
-import { isTelegramMiniApp, initTelegramMiniApp, hideSurveyCloseButton } from '../../../utils/telegramUtils';
+import { isTelegramMiniApp, initTelegramMiniApp } from '../../../utils/telegramUtils';
+import { useTelegramBack } from '../../../utils/useTelegramBack';
 import '../styles.css';
 
 const FREE_TOOLS = 'Не плачу, использую только бесплатные решения';
@@ -61,10 +62,7 @@ export default function Survey() {
   useEffect(() => {
     // Инициализируем Telegram MiniApp
     initTelegramMiniApp();
-    
-    // Настраиваем кнопку "Закрыть" для страницы Survey
-    //setupSurveyCloseButton();
-    
+
     const tg = getSurveyWebApp();
     if (tg) {
       tg.ready();
@@ -85,21 +83,8 @@ export default function Survey() {
           (header as HTMLElement).style.marginTop = '100px';
         });
       }
-      
     }
-    
-    // Cleanup функция для скрытия кнопки при размонтировании компонента
-    return () => {
-      hideSurveyCloseButton();
-    };
-      
   }, []);
-
-  // Данные не сохраняются при обновлении страницы
-
-  // Кнопка "Назад" в Telegram всегда скрыта
-
-  // Встроенная кнопка Telegram скрыта
 
   // Простые тесты логики (не влияют на UI, только в консоль)
   useEffect(() => {
@@ -156,12 +141,14 @@ export default function Survey() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    setCurrentStep((s) => s - 1);
+    setCurrentStep((s) => Math.max(0, s - 1));
     // Прокручиваем наверх страницы с небольшой задержкой
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 100);
   }
+
+  useTelegramBack(currentStep > 0 && currentStep < totalSteps ? handleBack : undefined, isSubmitting);
 
   function buildPayload(values: SurveyFormData) {
     const otherInputs = Object.fromEntries(Object.entries(otherAnswers)

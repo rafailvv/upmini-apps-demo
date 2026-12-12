@@ -6,6 +6,22 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      // Zod 4.6.7 quotes the directive in prose. Rollup interprets even quoted
+      // examples as annotations. Remove this once those comments change upstream.
+      name: 'zod-pure-comment-examples',
+      apply: 'build',
+      transform: {
+        filter: { id: /\/node_modules\/zod\/v4\/core\/(?:util|regexes)\.js$/ },
+        handler(code) {
+          const updated = code.replace(
+            /^(\/\/ Wrapped in a | \* esbuild will not drop a )`@__PURE__`/gm,
+            '$1`pure hint`',
+          )
+          if (updated !== code) return { code: updated, map: null }
+        },
+      },
+    },
+    {
       name: 'handle-html5-routing',
       configurePreviewServer(server) {
         server.middlewares.use((req, _res, next) => {

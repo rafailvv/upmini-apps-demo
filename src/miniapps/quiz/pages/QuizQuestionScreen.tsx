@@ -259,7 +259,7 @@ export const QuizQuestionScreen: React.FC<QuizQuestionScreenProps> = ({
                   <div className="quiz-hint-content">
                     <span className="quiz-hint-label">💡 Подсказка:</span>
                     <p className="quiz-hint-text">
-                      {question.hint || "Подумайте внимательно над каждым вариантом ответа. Обратите внимание на детали в вопросе."}
+                      {question.hint || "Подумайте внимательно над каждым вариантом ответа. Обратите внимание на детали в вопросе"}
                     </p>
                   </div>
                 </div>

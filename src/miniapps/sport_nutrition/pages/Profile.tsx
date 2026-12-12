@@ -905,7 +905,7 @@ export const Profile: React.FC = () => {
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
     
-    alert('Файл сохранен! Вы можете открыть его в браузере и распечатать как PDF.');
+    alert('Файл сохранен! Вы можете открыть его в браузере и распечатать как PDF');
   };
 
 

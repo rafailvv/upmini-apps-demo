@@ -204,7 +204,7 @@ export default function Survey() {
       console.error('Ошибка при отправке формы:', error);
       
       // Оставляем ответы на экране, чтобы пользователь мог повторить отправку
-      alert('Произошла ошибка при отправке данных. Попробуйте еще раз.');
+      alert('Произошла ошибка при отправке данных. Попробуйте еще раз');
     } finally {
       submitting.current = false;
       setIsSubmitting(false);

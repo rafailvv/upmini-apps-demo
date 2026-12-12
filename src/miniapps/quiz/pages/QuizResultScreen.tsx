@@ -30,7 +30,7 @@ export const QuizResultScreen: React.FC<QuizResultScreenProps> = ({
     } else if (result.percentage >= 60) {
       return {
         title: "Хорошо! 👍",
-        message: "Неплохой результат! Есть что улучшить.",
+        message: "Неплохой результат! Есть что улучшить",
         color: "#ffc107"
       };
     } else {

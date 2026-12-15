@@ -18,7 +18,11 @@ export function setStartupStage(stage: number): void {
   }
   if (progress) {
     const value = Math.round(((safeStage + 1) / STAGES.length) * 100);
-    progress.style.width = `${value}%`;
+    if (progress.classList.contains('startup-progress')) {
+      progress.style.setProperty('--startup-progress', `${value}%`);
+    } else {
+      progress.style.width = `${value}%`;
+    }
     progress.setAttribute('aria-valuenow', String(value));
   }
   if (loader) loader.dataset.stage = String(safeStage);

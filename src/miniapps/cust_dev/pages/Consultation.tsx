@@ -1,3 +1,4 @@
+import { PrivacyConsent } from "../components/PrivacyConsent";
 import "./consultation.css";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -53,7 +54,7 @@ function blank() {
     schedule: "",
     payment: "",
     terms: "",
-    fields: ["Имя", "Telegram"],
+    fields: [],
     other: "",
     confirmation: options.confirmation[0],
     extras: [],
@@ -63,6 +64,7 @@ function blank() {
   };
   return {
     id: crypto.randomUUID(),
+    version: 2,
     startedAt: Date.now(),
     timings: [0, 0, 0],
     step: 0,
@@ -73,7 +75,19 @@ type Draft = ReturnType<typeof blank>;
 function restore(key: string): Draft {
   try {
     const item = localStorage.getItem(key);
-    if (item) return JSON.parse(item);
+    if (item) {
+      const draft: Draft = JSON.parse(item);
+      if (!draft.version) {
+        // Old defaults cannot be distinguished from an explicit identical selection.
+        if (
+          JSON.stringify(draft.answers.fields) ===
+          JSON.stringify(["Имя", "Telegram"])
+        )
+          draft.answers.fields = [];
+        draft.version = 2;
+      }
+      return draft;
+    }
   } catch {
     return blank();
   }
@@ -125,7 +139,8 @@ export default function Consultation() {
   const { step, answers: a } = draft;
   const solo = a.team === options.team[0];
   const visiblePeople = solo ? a.people.slice(0, 1) : a.people;
-  const [saved, setSaved] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,9 +152,9 @@ export default function Consultation() {
     if (sent) return;
     try {
       localStorage.setItem(key, JSON.stringify(draft));
-      setSaved("Черновик сохранён на этом устройстве");
+      setSaveError("");
     } catch {
-      setSaved(
+      setSaveError(
         "Не удалось сохранить черновик. Не закрывайте анкету до отправки",
       );
     }
@@ -162,7 +177,7 @@ export default function Consultation() {
   useTelegramBack(step > 0 && !sent ? () => go(step - 1) : undefined, busy);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || (step === 2 && !consent)) return;
     for (const el of e.currentTarget.querySelectorAll<
       HTMLInputElement | HTMLTextAreaElement
     >("[required]")) {
@@ -196,13 +211,15 @@ export default function Consultation() {
         },
         body: JSON.stringify({
           id: draft.id,
+          consent,
           answers: {
             ...a,
             people: visiblePeople,
-            services:
-              visiblePeople.length === 1
-                ? a.services.map((service) => ({ ...service, who: "" }))
-                : a.services,
+            services: a.services.map((service) => {
+              return visiblePeople.length === 1
+                ? { ...service, who: "" }
+                : service;
+            }),
           },
           meta: {
             surveyTitle: title,
@@ -290,6 +307,9 @@ export default function Consultation() {
         {label && (
           <span>
             {label}
+            {required && !["about", "schedule"].includes(k) && (
+              <span className="ml-1 text-red-500">*</span>
+            )}
             {!required && <small> по желанию</small>}
           </span>
         )}
@@ -370,7 +390,7 @@ export default function Consultation() {
       min = people && a.team === options.team[1] ? 2 : 1;
     return (
       <>
-        {rows.map((_, i) => {
+        {rows.map((row, i) => {
           const f = (k: string, l: string, h = "", t = "text", r = true) =>
             field(k, l, h, t, r, group, i);
           return (
@@ -385,6 +405,7 @@ export default function Consultation() {
                   <button
                     type="button"
                     className="brief-remove"
+                    aria-label={`Удалить ${people ? "специалиста" : "услугу"} ${i + 1}`}
                     onClick={() =>
                       update({
                         [group]: rows.filter((_, j) => i !== j),
@@ -399,15 +420,27 @@ export default function Consultation() {
                       })
                     }
                   >
-                    Удалить
+                    <span aria-hidden="true">×</span>
                   </button>
                 )}
               </div>
               {people ? (
                 <>
                   {f("name", "Имя и фамилия", "Анна Смирнова")}
-                  {f("role", "Специализация", "Семейный психолог")}
-                  {f("bio", "О специалисте", "Опыт и подход", "area", false)}
+                  <details
+                    open={Boolean(row.role || row.bio)}
+                    className="brief-extra"
+                  >
+                    <summary>Специализация и опыт</summary>
+                    {f(
+                      "role",
+                      "Специализация",
+                      "Семейный психолог",
+                      "text",
+                      false,
+                    )}
+                    {f("bio", "О специалисте", "Опыт и подход", "area", false)}
+                  </details>
                 </>
               ) : (
                 <>
@@ -417,6 +450,7 @@ export default function Consultation() {
                     "Описание",
                     "Знакомство и разбор запроса",
                     "area",
+                    false,
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     {f("minutes", "Время, мин", "60", "number")}
@@ -477,21 +511,56 @@ export default function Consultation() {
       title={title}
       subtitle="Расскажите о своих услугах и расписании. По вашим ответам мы настроим запись для клиентов"
       theme={theme}
-      currentStep={step}
+      currentStep={sent ? 3 : step}
       totalSteps={3}
     >
       {sent ? (
-        <div className="text-center py-8">
+        <div className="text-center py-6" role="status">
+          <svg
+            className="brief-celebration"
+            viewBox="0 0 160 110"
+            aria-hidden="true"
+          >
+            <g fill="none" strokeLinecap="round" strokeWidth="4">
+              {Array.from({ length: 12 }, (_, i) => (
+                <g key={i} transform={`rotate(${i * 30 + 15} 80 55)`}>
+                  <path
+                    className="brief-ray"
+                    stroke={["#5c8fff", "#f4b443", "#34bca5", "#8099dc"][i % 4]}
+                    d={i % 3 === 0 ? "M80 14v-2" : "M80 15v-7"}
+                  />
+                </g>
+              ))}
+            </g>
+            <circle
+              className="brief-seal"
+              cx="80"
+              cy="55"
+              r="32"
+              fill="#060f30"
+              stroke="#e1eaff"
+              strokeWidth="5"
+            />
+            <path
+              className="brief-check"
+              d="M66 55l10 10 19-21"
+              fill="none"
+              stroke="white"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength="1"
+            />
+          </svg>
           <h2 className="text-xl font-semibold">Спасибо! Анкета получена</h2>
           <p className="my-4">
             Если понадобятся уточнения, напишем вам на почту или в Telegram
           </p>
-          <p>ID анкеты</p>
-          <code className="block break-all my-3">{draft.id}</code>
           <button
             className={button}
             onClick={() => {
               setSent(false);
+              setConsent(false);
               setDraft(blank());
               entered.current = Date.now();
             }}
@@ -511,12 +580,13 @@ export default function Consultation() {
                 <Card label="1. Как назвать мини-приложение?">
                   {field("name", "", "Психолог Анна Смирнова")}
                 </Card>
-                <Card label="2. Расскажите о себе или компании">
+                <Card label="2. Расскажите о себе или компании" optional>
                   {field(
                     "about",
-                    "Этот текст увидят клиенты на главной странице",
+                    "Текст для главной страницы",
                     "Кому вы помогаете? С какими вопросами к вам обращаются?",
                     "area",
+                    false,
                   )}
                 </Card>
                 <Card label="3. Кто проводит консультации?">
@@ -581,7 +651,10 @@ export default function Consultation() {
             {step === 2 && (
               <>
                 <Card label="8. Что спросить у клиента?">
-                  <p className="brief-help">Отметьте данные, которые клиент должен будет указать при записи</p>
+                  <p className="brief-help">
+                    Отметьте данные, которые клиент должен будет указать при
+                    записи
+                  </p>
                   {choices("fields")}
                   {a.fields.includes("Другое") &&
                     field("other", "Свои вопросы", "", "area")}
@@ -663,10 +736,7 @@ export default function Consultation() {
                     false,
                   )}
                 </Card>
-                <p className="text-sm">
-                  После отправки команда Upmini.app получит ваши ответы и
-                  контактные данные
-                </p>
+                <PrivacyConsent checked={consent} onChange={setConsent} />
               </>
             )}
             {error && (
@@ -674,7 +744,11 @@ export default function Consultation() {
                 {error}
               </p>
             )}
-            <p className="brief-note" role="status">{saved}</p>
+            {saveError && (
+              <p className="brief-note" role="alert">
+                {saveError}
+              </p>
+            )}
             <div className="brief-nav">
               {step > 0 ? (
                 <button
@@ -687,6 +761,7 @@ export default function Consultation() {
               ) : null}
               <button
                 type="submit"
+                disabled={busy || (step === 2 && !consent)}
                 className={button + " custdev-submit-button"}
               >
                 {busy ? "Подождите…" : step === 2 ? "Отправить" : "Далее →"}

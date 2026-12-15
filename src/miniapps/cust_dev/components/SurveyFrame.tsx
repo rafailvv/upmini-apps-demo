@@ -31,8 +31,12 @@ export function SurveyFrame({
           className="w-16 h-16 shrink-0 rounded-2xl shadow"
         />
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold leading-tight mb-1">{title}</h1>
-          <p className="text-sm opacity-80">{subtitle}</p>
+          <h1 className="text-xl sm:text-2xl font-bold leading-tight mb-1">
+            {title}
+          </h1>
+          {currentStep < totalSteps && (
+            <p className="text-sm opacity-80">{subtitle}</p>
+          )}
         </div>
       </header>
 
@@ -40,21 +44,24 @@ export function SurveyFrame({
         className={`max-w-3xl mx-auto rounded-2xl shadow-lg border ${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}
       >
         <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">
-              Шаг {Math.min(currentStep + 1, totalSteps)} из {totalSteps}
-            </h2>
-            <div className="flex items-center gap-2">
-              <Pill>~5 минут</Pill>
-            </div>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-            <div
-              className="custdev-progress-bar bg-black h-2 rounded-full"
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            ></div>
-          </div>
-
+          {currentStep < totalSteps && (
+            <>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold">
+                  Шаг {Math.min(currentStep + 1, totalSteps)} из {totalSteps}
+                </h2>
+                <div className="flex items-center gap-2">
+                  <Pill>~5 минут</Pill>
+                </div>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+                <div
+                  className="custdev-progress-bar bg-black h-2 rounded-full"
+                  style={{ width: `${Math.min(progress, 100)}%` }}
+                ></div>
+              </div>
+            </>
+          )}
           {children}
         </div>
       </div>

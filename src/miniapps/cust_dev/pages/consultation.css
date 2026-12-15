@@ -4,7 +4,6 @@
   --accent: #244eb0;
   --selected: #edf3ff;
   --muted: #647189;
-
 }
 .custdev-dark .consultation-form {
   color-scheme: dark;
@@ -103,10 +102,11 @@
   outline-offset: 2px;
 }
 .brief-repeat {
-  margin-top: 20px;
+  margin-top: 12px;
+  position: relative;
 }
 .brief-repeat + .brief-repeat {
-  margin-top: 28px;
+  margin-top: 18px;
 }
 .brief-repeat b {
   font-weight: 600;
@@ -126,10 +126,20 @@
   padding: 10px;
 }
 .consultation-form .brief-remove {
-  color: #b63649;
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--muted);
   background: transparent;
   border: 0;
-  font-size: 14px;
 }
 .custdev-dark .consultation-form .brief-remove {
   color: #ffabb2;
@@ -175,11 +185,11 @@
   margin-top: 0;
 }
 .consultation-form .brief-field > span:has(+ textarea) {
-  display:block;
-  line-height:1.45;
-  font-weight:400;
-  color:var(--muted);
-  margin-bottom:8px;
+  display: block;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
 .brief-suggestions {
   display: flex;
@@ -195,4 +205,81 @@
   background: var(--surface);
   color: var(--accent);
   border: 1px solid var(--line);
+}
+
+.brief-repeat .brief-field {
+  margin-top: 9px;
+}
+.brief-repeat b {
+  font-size: 14px;
+  padding-right: 34px;
+}
+.brief-extra summary {
+  display: block;
+  color: var(--accent);
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  padding: 8px 0 0;
+  min-height: 30px;
+  border: none;
+  text-align: left;
+}
+.brief-extra summary {
+  display: list-item;
+}
+
+.brief-celebration {
+  display: block;
+  width: 160px;
+  height: 110px;
+  margin: 0 auto 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brief-seal {
+    transform-origin: 80px 55px;
+    animation: brief-pop 0.48s cubic-bezier(0.2, 0.8, 0.24, 1.35) both;
+  }
+  .brief-check {
+    stroke-dasharray: 1;
+    animation: brief-tick 0.34s 0.22s ease-out both;
+  }
+  .brief-ray {
+    animation: brief-burst 0.85s 0.25s ease-out both;
+  }
+  .brief-celebration g:nth-child(even) .brief-ray {
+    animation-delay: 0.34s;
+  }
+}
+@keyframes brief-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes brief-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes brief-burst {
+  0% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
 }

@@ -647,3 +647,21 @@
   flex-shrink: 0;
   font-size: 14px !important;
 }
+
+.custdev-survey .survey-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.survey-consent label, .survey-consent input { cursor: pointer; }
+.survey-consent input { flex: none; margin-top: 1px; }
+.survey-consent a { color: #244eb0; text-decoration: underline; text-underline-offset: 3px; }
+.custdev-dark .survey-consent a { color: #a4c6ff; }
+.custdev-survey .custdev-submit-button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}

@@ -35,19 +35,16 @@ export function getTelegramUserData() {
     };
   }
   
-  // Fallback для тестирования вне Telegram
-  return {
-    user_id: 123456789,
-    username: "test_user"
-  };
+  return { user_id: null, username: null };
 }
 
 // Отправка данных на API
-export async function submitToAPI(formData: SurveyFormData) {
+export async function submitToAPI(formData: SurveyFormData, consent: boolean) {
   const userData = getTelegramUserData();
   
   const payload = {
     ...formData,
+    consent,
     user_id: userData.user_id,
     username: userData.username,
     submitted_at: new Date().toISOString()

@@ -1,3 +1,4 @@
+import { PrivacyConsent } from '../components/PrivacyConsent';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,6 +50,7 @@ export default function Survey() {
     }
     return "light";
   });
+  const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
   const [otherAnswers, setOtherAnswers] = useState<Record<string, string>>({});
@@ -175,7 +177,7 @@ export default function Survey() {
   }
 
   async function handleSubmit() {
-    if (submitting.current) return;
+    if (submitting.current || !consent) return;
     submitting.current = true;
     setIsSubmitting(true);
 
@@ -193,7 +195,7 @@ export default function Survey() {
           ? selection.map((option) => option === OTHER_OPTION ? answer : option)
           : answer;
       }
-      await submitToAPI(answers);
+      await submitToAPI(answers, consent);
 
       setCurrentStep(totalSteps);
       try {
@@ -235,6 +237,7 @@ export default function Survey() {
                 })}
               </div>
 
+              {currentStep === totalSteps - 1 && <PrivacyConsent checked={consent} onChange={setConsent} />}
               {/* Навигация */}
               <div className="flex items-center justify-between mt-8">
                 {currentStep > 0 && (
@@ -258,7 +261,7 @@ export default function Survey() {
                 ) : (
                   <button
                     onClick={handleSubmit}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !consent}
                     className={`flex items-center gap-1 px-6 py-2 rounded-lg custdev-submit-button ${
                       isSubmitting ? 'cursor-not-allowed' : ''
                     }`}

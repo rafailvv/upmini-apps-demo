@@ -8,7 +8,7 @@ import type { SurveyFormData } from '../utils/validation';
 import { submitToAPI } from '../utils/storage';
 import { runSanityTests } from '../utils/multiSelection';
 import { SectionHeader } from '../components/SectionHeader';
-import { Pill } from '../components/Pill';
+import { SurveyFrame } from '../components/SurveyFrame';
 import { OTHER_OPTION, QuestionField } from '../components/QuestionField';
 import { isTelegramMiniApp, initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { useTelegramBack } from '../../../utils/useTelegramBack';
@@ -105,7 +105,7 @@ export default function Survey() {
 
   const steps = SURVEY_CONFIG.steps;
   const totalSteps = steps.length;
-  const progress = Math.round(((currentStep + 1) / totalSteps) * 100);
+
 
   // учёт времени на шаг
   useEffect(() => {
@@ -215,31 +215,7 @@ export default function Survey() {
   const StepView = useMemo(() => steps[currentStep], [steps, currentStep]);
 
   return (
-    <div className={`custdev-survey min-h-screen p-4 sm:p-6 md:p-8 ${theme === "dark" ? "custdev-dark bg-gray-900 text-white" : "bg-gray-50 text-gray-900"} telegram-miniapp`}>
-      {/* Header */}
-      <header className="max-w-3xl mx-auto flex items-center gap-3 mb-6">
-        <img src={SURVEY_CONFIG.brand.logoUrl} alt={SURVEY_CONFIG.brand.name} className="w-16 h-16 rounded-2xl shadow" />
-        <div>
-          <h1 className="text-2xl font-bold">{SURVEY_CONFIG.title}</h1>
-          <p className="text-sm opacity-80">{SURVEY_CONFIG.subtitle}</p>
-        </div>
-      </header>
-
-      <div className={`max-w-4xl mx-auto rounded-2xl shadow-lg border ${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Шаг {Math.min(currentStep + 1, totalSteps)} из {totalSteps}</h2>
-            <div className="flex items-center gap-2">
-              <Pill>~5 минут</Pill>
-            </div>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-            <div 
-              className="custdev-progress-bar bg-black h-2 rounded-full" 
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            ></div>
-          </div>
-
+    <SurveyFrame title={SURVEY_CONFIG.title} subtitle={SURVEY_CONFIG.subtitle} theme={theme} currentStep={currentStep} totalSteps={totalSteps}>
           {/* Основной контент шага */}
           {currentStep < totalSteps ? (
             <div>
@@ -307,24 +283,6 @@ export default function Survey() {
             </div>
           )}
 
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer className="max-w-3xl mx-auto text-xs opacity-70 mt-8 mb-4">
-        <p>
-          По всем вопросам можно обращаться{' '}
-          <a 
-            href="https://t.me/avotaangi" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline"
-          >
-            сюда
-          </a>
-          {' '}или на почту info@upmini.app
-        </p>
-      </footer>
-    </div>
+    </SurveyFrame>
   );
 }

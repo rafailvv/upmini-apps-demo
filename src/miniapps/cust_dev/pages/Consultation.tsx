@@ -684,10 +684,9 @@ export default function Consultation() {
             )}
             {step === 2 && (
               <>
-                <Card label="8. Что спросить у клиента?">
+                <Card label="8. Что спросить при записи?">
                   <p className="brief-help">
-                    Отметьте данные, которые клиент должен будет указать при
-                    записи
+                    Выберите, какие данные нужно указать при записи
                   </p>
                   {choices("fields")}
                   {a.fields.includes("Другое") &&
@@ -769,7 +768,11 @@ export default function Consultation() {
                     false,
                   )}
                 </Card>
-                <PrivacyConsent checked={consent} onChange={setConsent} />
+                <PrivacyConsent
+                  agreement="Согласен(а)"
+                  checked={consent}
+                  onChange={setConsent}
+                />
               </>
             )}
             {error && (

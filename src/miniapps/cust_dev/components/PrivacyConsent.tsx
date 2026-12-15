@@ -1,8 +1,16 @@
 import { useId } from "react";
 
-type Props = { checked: boolean; onChange: (value: boolean) => void };
+type Props = {
+  agreement?: "Согласен" | "Согласен(а)";
+  checked: boolean;
+  onChange: (value: boolean) => void;
+};
 
-export function PrivacyConsent({ checked, onChange }: Props) {
+export function PrivacyConsent({
+  agreement = "Согласен",
+  checked,
+  onChange,
+}: Props) {
   const id = useId();
   return (
     <div className="survey-consent">
@@ -14,7 +22,7 @@ export function PrivacyConsent({ checked, onChange }: Props) {
         onChange={(event) => onChange(event.target.checked)}
       />
       <label htmlFor={id}>
-        Согласен с{" "}
+        {agreement} с{" "}
         <a
           href="https://upmini.app/documents/2026-11-04/pdf/01-privacy.pdf"
           target="_blank"

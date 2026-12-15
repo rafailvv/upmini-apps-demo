@@ -1,3 +1,4 @@
+import "./consultation.css";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { SurveyFrame } from "../components/SurveyFrame";
@@ -83,8 +84,8 @@ function Card({
   optional?: boolean;
 }) {
   return (
-    <section className="custdev-question-card p-3 border rounded-2xl">
-      <h3 className="text-sm font-medium mb-3">
+    <section className="brief-question">
+      <h3 className="mb-2 font-semibold">
         {label}
         {!optional && <span className="ml-1 text-red-500">*</span>}
       </h3>
@@ -97,7 +98,11 @@ async function encode(f: File) {
   let str = "";
   for (let i = 0; i < bytes.length; i += 8192)
     str += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  if (!["%PDF-", "\xff\xd8\xff", "\x89PNG\r\n\x1a\n"].some(signature=>str.startsWith(signature)))
+  if (
+    !["%PDF-", "\xff\xd8\xff", "\x89PNG\r\n\x1a\n"].some((signature) =>
+      str.startsWith(signature),
+    )
+  )
     throw Error("Поддерживаются JPG, PNG и PDF");
   return { name: f.name, data: btoa(str) };
 }
@@ -113,11 +118,14 @@ export default function Consultation() {
     (tg?.initDataUnsafe?.user?.id ?? (initData ? "telegram" : "browser"));
   const [draft, setDraft] = useState(() => restore(key));
   const { step, answers: a } = draft;
+  const solo = a.team === options.team[0];
+  const visiblePeople = solo ? a.people.slice(0, 1) : a.people;
   const [saved, setSaved] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const entered = useRef(Date.now());
+
   const theme = tg?.colorScheme || "light";
   useEffect(() => {
     document.title = title;
@@ -183,7 +191,14 @@ export default function Consultation() {
         },
         body: JSON.stringify({
           id: draft.id,
-          answers: a,
+          answers: {
+            ...a,
+            people: visiblePeople,
+            services:
+              visiblePeople.length === 1
+                ? a.services.map((service) => ({ ...service, who: "" }))
+                : a.services,
+          },
           meta: {
             surveyTitle: title,
             startedAt: draft.startedAt,
@@ -237,6 +252,16 @@ export default function Consultation() {
       value: value ?? "",
       required,
       placeholder: hint,
+      "aria-label":
+        label ||
+        (
+          {
+            email: "Электронная почта",
+            name: "Название мини-приложения",
+            about: "О себе или компании",
+            schedule: "Расписание",
+          } as Row
+        )[k],
       maxLength: type === "email" ? 254 : 3000,
       "data-key": k,
       className: "block w-full min-w-0 p-2 mt-1 border rounded-lg text-base",
@@ -244,7 +269,10 @@ export default function Consultation() {
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
       ) => {
         e.target.setCustomValidity("");
-        const v = type === "number" && e.target.value ? String(Number(e.target.value)) : e.target.value;
+        const v =
+          type === "number" && e.target.value
+            ? String(Number(e.target.value))
+            : e.target.value;
         if (group)
           update({
             [group]: a[group].map((r, j) => (i === j ? { ...r, [k]: v } : r)),
@@ -253,14 +281,25 @@ export default function Consultation() {
       },
     };
     return (
-      <label className="block my-3 text-sm">
-        {label}
-        {!required && " (необязательно)"}
+      <label className="brief-field">
+        {label && (
+          <span>
+            {label}
+            {!required && <small> по желанию</small>}
+          </span>
+        )}
         {type === "area" ? (
           <textarea {...props} rows={3} />
         ) : (
           <input
             {...props}
+            autoComplete={
+              k === "email"
+                ? "email"
+                : k === "name" && group === "people" && solo
+                  ? "name"
+                  : "off"
+            }
             type={type}
             pattern={type === "email" ? ".+@.+[.].+" : undefined}
             min={k === "minutes" ? 1 : 0}
@@ -275,12 +314,12 @@ export default function Consultation() {
     const current = a[k],
       multi = Array.isArray(current);
     return (
-      <div className="space-y-2">
+      <div className="brief-options">
         {options[k].map((v, i) => {
           const checked = multi ? current.includes(v) : current === v;
           return (
             <label
-              className="custdev-option p-2 rounded-xl border flex items-center gap-2 text-sm"
+              className={checked ? "brief-choice selected" : "brief-choice"}
               key={v}
             >
               <input
@@ -302,16 +341,6 @@ export default function Consultation() {
                   };
                   if (
                     k === "team" &&
-                    v === options.team[0] &&
-                    a.people.length > 1
-                  ) {
-                    if (!confirm("Оставить только первого специалиста?"))
-                      return;
-                    patch.people = a.people.slice(0, 1);
-                    patch.services = a.services.map((s) => ({ ...s, who: "" }));
-                  }
-                  if (
-                    k === "team" &&
                     v === options.team[1] &&
                     a.people.length === 1
                   )
@@ -323,7 +352,7 @@ export default function Consultation() {
                   update(patch);
                 }}
               />
-              {v}
+              <span>{v}</span>
             </label>
           );
         })}
@@ -332,7 +361,7 @@ export default function Consultation() {
   }
   function list(group: "people" | "services") {
     const people = group === "people",
-      rows = a[group],
+      rows = people ? visiblePeople : a.services,
       min = people && a.team === options.team[1] ? 2 : 1;
     return (
       <>
@@ -340,15 +369,17 @@ export default function Consultation() {
           const f = (k: string, l: string, h = "", t = "text", r = true) =>
             field(k, l, h, t, r, group, i);
           return (
-            <article className="mt-4 pt-3 border-t" key={i}>
+            <article className="brief-repeat" key={i}>
               <div className="flex items-center justify-between">
                 <b>
-                  {people ? "Специалист" : "Услуга"} {i + 1}
+                  {people && (solo || (a.team === options.team[1] && i === 0))
+                    ? "Ваши данные"
+                    : (people ? "Специалист " : "Услуга ") + (i + 1)}
                 </b>
                 {rows.length > min && (
                   <button
                     type="button"
-                    className={button}
+                    className="brief-remove"
                     onClick={() =>
                       update({
                         [group]: rows.filter((_, j) => i !== j),
@@ -384,13 +415,41 @@ export default function Consultation() {
                   )}
                   <div className="grid grid-cols-2 gap-2">
                     {f("minutes", "Время, мин", "60", "number")}
-                    {f("price", "Цена, ₽", "0", "number")}
+                    {f("price", "Цена, ₽", "2500", "number")}
                   </div>
-                  <p className="text-xs mb-3">
+                  <p className="brief-note">
                     Для бесплатной услуги укажите 0 ₽
                   </p>
-                  {a.people.length > 1 &&
-                    f("who", "Кто проводит?", "Все или имена специалистов")}
+                  {visiblePeople.length > 1 && (
+                    <>
+                      {f(
+                        "who",
+                        "Кто проводит?",
+                        "Укажите имена или выберите ниже",
+                      )}
+                      <div className="brief-suggestions">
+                        {["Все", ...visiblePeople.map((p) => p.name)].map(
+                          (name, index) => (
+                            <button
+                              key={index}
+                              type="button"
+                              onClick={() =>
+                                update({
+                                  services: a.services.map((service, j) =>
+                                    j === i
+                                      ? { ...service, who: name }
+                                      : service,
+                                  ),
+                                })
+                              }
+                            >
+                              {name}
+                            </button>
+                          ),
+                        )}
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </article>
@@ -398,7 +457,7 @@ export default function Consultation() {
         })}
         {rows.length < 30 && (!people || a.team !== options.team[0]) && (
           <button
-            className={button}
+            className="brief-add"
             type="button"
             onClick={() => update({ [group]: [...rows, {}] })}
           >
@@ -411,7 +470,7 @@ export default function Consultation() {
   return (
     <SurveyFrame
       title={title}
-      subtitle="Расскажите о своих услугах, чтобы мы подготовили мини-приложение для записи клиентов"
+      subtitle="По вашим ответам мы настроим запись клиентов в мини-приложении"
       theme={theme}
       currentStep={step}
       totalSteps={3}
@@ -436,32 +495,33 @@ export default function Consultation() {
           </button>
         </div>
       ) : (
-        <form onSubmit={submit}>
+        <form className="consultation-form" onSubmit={submit}>
           <SectionHeader title={steps[step]} description={saved} />
-          <fieldset disabled={busy} className="space-y-4 min-w-0" key={step}>
+          <fieldset disabled={busy} className="min-w-0" key={step}>
             {step === 0 && (
               <>
                 <Card label="Электронная почта">
-                  {field(
-                    "email",
-                    "Обязательно для связи",
-                    "name@example.ru",
-                    "email",
-                  )}
+                  {field("email", "", "name@example.ru", "email")}
                 </Card>
                 <Card label="1. Как назвать мини-приложение?">
-                  {field("name", "Название", "Психолог Анна Смирнова")}
+                  {field("name", "", "Психолог Анна Смирнова")}
                 </Card>
                 <Card label="2. Расскажите о себе или компании">
                   {field(
                     "about",
-                    "Текст для главной страницы",
-                    "Кому вы помогаете? Какой у вас опыт?",
+                    "",
+                    "Кому вы помогаете и в чём ваш опыт?",
                     "area",
                   )}
                 </Card>
                 <Card label="3. Кто проводит консультации?">
                   {choices("team")}
+                  {solo && a.people.length > 1 && (
+                    <p className="brief-note">
+                      В анкету войдут только ваши данные. Остальные специалисты
+                      сохранены в черновике.
+                    </p>
+                  )}
                   {list("people")}
                 </Card>
               </>
@@ -476,7 +536,7 @@ export default function Consultation() {
                   {field(
                     "place",
                     "Адрес, ссылка или другой формат",
-                    "Уточните место для каждой услуги",
+                    "Например, адрес кабинета или ссылка на встречу",
                     "area",
                     a.formats.includes("Очно") ||
                       a.formats.includes("Другой формат"),
@@ -485,22 +545,30 @@ export default function Consultation() {
                 <Card label="6. Когда к вам можно записаться?">
                   {field(
                     "schedule",
-                    "Дни, часы, часовой пояс и перерывы",
-                    "Пн–пт с 10 до 19 по Москве. Если графики разные, укажите для каждого.",
+                    "Укажите дни, часы, часовой пояс и перерывы",
+                    "Пн–пт, 10:00–19:00 по Москве, между встречами 15 минут",
                     "area",
                   )}
                 </Card>
                 <Card label="7. Как проходит оплата?">
                   {choices("payment")}
-                  {field(
-                    "terms",
-                    "Условия оплаты",
-                    "Размер предоплаты или условия по услугам",
-                    "area",
-                    [options.payment[2], options.payment[5]].includes(
-                      a.payment,
-                    ),
-                  )}
+                  {a.payment &&
+                    (a.terms ||
+                      ![
+                        options.payment[0],
+                        options.payment[1],
+                        options.payment[3],
+                        options.payment[6],
+                      ].includes(a.payment)) &&
+                    field(
+                      "terms",
+                      "Условия оплаты",
+                      "Размер предоплаты или условия по услугам",
+                      "area",
+                      [options.payment[2], options.payment[5]].includes(
+                        a.payment,
+                      ),
+                    )}
                 </Card>
               </>
             )}
@@ -511,11 +579,9 @@ export default function Consultation() {
                   {a.fields.includes("Другое") &&
                     field("other", "Свои вопросы", "", "area")}
                 </Card>
-                <Card label="9. Как настроить запись?">
+                <Card label="9. Как подтверждать запись?">
                   {choices("confirmation")}
-                  <p className="text-sm my-3">
-                    Дополнительные возможности по желанию
-                  </p>
+                  <p className="text-sm my-3">Дополнительно</p>
                   {choices("extras")}
                   {a.extras.includes("Другое") &&
                     field("more", "Какие ещё функции нужны?", "", "area")}
@@ -543,42 +609,44 @@ export default function Consultation() {
                     </div>
                   ))}
                   {a.files.length < 3 && (
-                    <input
-                      className="w-full text-sm"
-                      type="file"
-                      multiple
-                      accept="image/jpeg,image/png,application/pdf"
-                      aria-label="Материалы"
-                      onChange={async (e) => {
-                        const files = Array.from(e.target.files ?? []);
-                        e.target.value = "";
-                        if (
-                          files.length + a.files.length > 3 ||
-                          files.reduce((n, f) => n + f.size, 0) +
-                            a.files.reduce(
-                              (n, f) => n + f.data.length * 0.75,
-                              0,
-                            ) >
-                            3145728
-                        ) {
-                          setError("До 3 файлов общим размером до 3 МБ");
-                          return;
-                        }
-                        setBusy(true);
-                        try {
-                          update({
-                            files: [
-                              ...a.files,
-                              ...(await Promise.all(files.map(encode))),
-                            ],
-                          });
-                        } catch {
-                          setError("Проверьте формат файлов");
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    />
+                    <label className="brief-upload">
+                      ＋ Прикрепить файлы
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/jpeg,image/png,application/pdf"
+                        aria-label="Материалы"
+                        onChange={async (e) => {
+                          const files = Array.from(e.target.files ?? []);
+                          e.target.value = "";
+                          if (
+                            files.length + a.files.length > 3 ||
+                            files.reduce((n, f) => n + f.size, 0) +
+                              a.files.reduce(
+                                (n, f) => n + f.data.length * 0.75,
+                                0,
+                              ) >
+                              3145728
+                          ) {
+                            setError("До 3 файлов общим размером до 3 МБ");
+                            return;
+                          }
+                          setBusy(true);
+                          try {
+                            update({
+                              files: [
+                                ...a.files,
+                                ...(await Promise.all(files.map(encode))),
+                              ],
+                            });
+                          } catch {
+                            setError("Проверьте формат файлов");
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      />
+                    </label>
                   )}
                   {field(
                     "design",
@@ -599,7 +667,7 @@ export default function Consultation() {
                 {error}
               </p>
             )}
-            <div className="flex justify-between gap-2">
+            <div className="brief-nav">
               {step > 0 ? (
                 <button
                   type="button"
@@ -608,9 +676,7 @@ export default function Consultation() {
                 >
                   ← Назад
                 </button>
-              ) : (
-                <span />
-              )}
+              ) : null}
               <button
                 type="submit"
                 className={button + " custdev-submit-button"}

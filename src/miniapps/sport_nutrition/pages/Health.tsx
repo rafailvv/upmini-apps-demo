@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// Добавляем типы для компонента
-interface HealthProps {}
-
 interface HealthData {
   chronicDiseases: string[];
   injuries: string[];
@@ -11,7 +8,7 @@ interface HealthData {
   medications: string[];
 }
 
-export const Health: React.FC<HealthProps> = () => {
+export const Health: React.FC = () => {
   const navigate = useNavigate();
   
   // Добавляем отладочную информацию
@@ -31,13 +28,6 @@ export const Health: React.FC<HealthProps> = () => {
       setHealthData(JSON.parse(savedHealthData));
     }
   }, []);
-
-  // const handleInputChange = (field: keyof HealthData, value: any) => {
-  //   setHealthData(prev => ({
-  //     ...prev,
-  //     [field]: value
-  //   }));
-  // };
 
   const handleArrayToggle = (field: keyof HealthData, item: string) => {
     setHealthData(prev => ({

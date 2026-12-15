@@ -52,7 +52,10 @@ export interface SurveyMeta {
   theme: "light" | "dark";
 }
 
+export type SurveyAnswer = string | string[] | number | boolean | undefined;
+
 export interface SurveyPayload {
   meta: SurveyMeta;
-  answers: Record<string, any>;
+  answers: Record<string, SurveyAnswer>;
+  otherInputs: Record<string, string>;
 }

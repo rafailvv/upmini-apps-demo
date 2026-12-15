@@ -34,7 +34,7 @@ interface UserData {
   dietExperienceOther: string;
   // Питание
   normalDiet: string;
-  mealsPerDay: '3' | '4' | '5+' | 'other' | '';
+  mealsPerDay: '2' | '3' | '4' | '5+' | 'other' | '';
   mealsPerDayOther: string;
   attitudeTowards: 'love' | 'sometimes' | 'weekends' | 'other' | '';
   attitudeTowardsOther: string;
@@ -44,9 +44,9 @@ interface UserData {
   mainGoals: string[];
   mainGoalsOther: string;
   weightGoal: number;
-  weightGoalType: 'gain' | 'loss';
+  weightGoalType: 'gain' | 'loss' | '';
   timeGoal: number;
-  timeGoalUnit: 'weeks' | 'months';
+  timeGoalUnit: 'weeks' | 'months' | '';
   motivation: string[];
   motivationOther: string;
   // Ресурсы и условия
@@ -109,6 +109,10 @@ interface UserData {
   }>;
 }
 
+type SelectionField = 'gender' | 'physicalActivity' | 'lifestyle' | 'fitnessLevel' | 'mealsPerDay'
+  | 'attitudeTowards' | 'restrictions' | 'weightGoalType' | 'timeGoalUnit' | 'budget';
+type ResultData = Omit<UserData['intermediateResults'][number], 'id' | 'date'>;
+
 export const Profile: React.FC = () => {
   const navigate = useNavigate();
   const [showIntermediateForm, setShowIntermediateForm] = useState(false);
@@ -141,7 +145,7 @@ export const Profile: React.FC = () => {
   };
 
   // Функция для сохранения результата
-  const saveResult = (resultData: any) => {
+  const saveResult = (resultData: ResultData) => {
     if (editingResultId) {
       // Обновляем существующий результат
       setUserData(prev => {
@@ -297,7 +301,7 @@ export const Profile: React.FC = () => {
     };
   });
 
-  const handleInputChange = (field: keyof UserData, value: any) => {
+  const handleInputChange = <K extends keyof UserData>(field: K, value: UserData[K]) => {
     setUserData(prev => {
       const newData = {
         ...prev,
@@ -309,7 +313,7 @@ export const Profile: React.FC = () => {
     });
   };
 
-  const handleSelectionToggle = (field: keyof UserData, value: any) => {
+  const handleSelectionToggle = <K extends SelectionField>(field: K, value: UserData[K]) => {
     setUserData(prev => {
       const newData = {
         ...prev,
@@ -905,7 +909,7 @@ export const Profile: React.FC = () => {
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
     
-    alert('Файл сохранен! Вы можете открыть его в браузере и распечатать как PDF.');
+    alert('Файл сохранен! Вы можете открыть его в браузере и распечатать как PDF');
   };
 
 
@@ -1522,7 +1526,7 @@ export const Profile: React.FC = () => {
                 Количество приёмов пищи
               </label>
               <div className="button-group">
-                {['2', '3', '4', '5+'].map(item => (
+                {(['2', '3', '4', '5+'] as const).map(item => (
                   <button
                     key={item}
                     className={`selection-btn ${userData.mealsPerDay === item ? 'active' : ''}`}

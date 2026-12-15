@@ -2,14 +2,10 @@ import React from 'react';
 import '../styles.css';
 
 interface QuizStartScreenProps {
-  onStart: (topic: string) => void;
+  onStart: () => void;
 }
 
 export const QuizStartScreen: React.FC<QuizStartScreenProps> = ({ onStart }) => {
-  const handleStart = () => {
-    onStart('Общие знания');
-  };
-
   return (
     <div className="quiz-responsive-container">
       {/* Main Title */}
@@ -22,7 +18,7 @@ export const QuizStartScreen: React.FC<QuizStartScreenProps> = ({ onStart }) => 
           Отвечай на вопросы по пройденной теме и получай баллы
         </p>
         <button 
-          onClick={handleStart}
+          onClick={onStart}
           className="quiz-start-button-responsive"
         >
           НАЧАТЬ

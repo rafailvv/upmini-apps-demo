@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import type { CompletedMeal, Macronutrients } from '../nutritionTypes';
 import '../styles.css';
-
-interface Macronutrients {
-  proteins: number;
-  fats: number;
-  carbs: number;
-}
 
 interface FoodCategory {
   allowed: string[];
@@ -16,7 +11,7 @@ interface FoodCategory {
 export const Nutrition: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedMeal, setSelectedMeal] = useState<'завтрак' | 'обед' | 'ужин' | 'перекусы'>('завтрак');
+  const [selectedMeal, setSelectedMeal] = useState<CompletedMeal['mealType']>('завтрак');
   const [isFromHistory, setIsFromHistory] = useState(false);
   const [slideDirection, setSlideDirection] = useState<'left' | 'right' | null>(null);
   const [macronutrients, setMacronutrients] = useState<Macronutrients>({
@@ -66,7 +61,7 @@ export const Nutrition: React.FC = () => {
 
   const timeOptions = generateTimeOptions(selectedMeal);
   const [mealDescription, setMealDescription] = useState('');
-  const [satietyLevel, setSatietyLevel] = useState<'недоедание' | 'сытость' | 'переедание'>('недоедание');
+  const [satietyLevel, setSatietyLevel] = useState<CompletedMeal['satietyLevel']>('недоедание');
   const [stateRating, setStateRating] = useState(3);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -98,10 +93,10 @@ export const Nutrition: React.FC = () => {
     const existingNutritionData = localStorage.getItem('nutritionData');
     
     if (existingNutritionData) {
-      const nutritionData = JSON.parse(existingNutritionData);
+      const nutritionData: CompletedMeal[] = JSON.parse(existingNutritionData);
       const todayMeals: {[key: string]: boolean} = {};
       
-      nutritionData.forEach((meal: any) => {
+      nutritionData.forEach(meal => {
         const mealDate = new Date(meal.date).toDateString();
         if (mealDate === today) {
           todayMeals[meal.mealType] = true;
@@ -210,14 +205,14 @@ export const Nutrition: React.FC = () => {
     }, 500);
   };
 
-  const loadCompletedMealData = (mealType: string) => {
+  const loadCompletedMealData = (mealType: typeof selectedMeal) => {
     const existingNutritionData = localStorage.getItem('nutritionData');
     if (existingNutritionData) {
-      const nutritionData = JSON.parse(existingNutritionData);
+      const nutritionData: CompletedMeal[] = JSON.parse(existingNutritionData);
       const today = new Date().toDateString();
       
       // Ищем последний завершенный прием пищи этого типа за сегодня
-      const todayMeals = nutritionData.filter((meal: any) => {
+      const todayMeals = nutritionData.filter(meal => {
         const mealDate = new Date(meal.date).toDateString();
         return mealDate === today && meal.mealType === mealType;
       });
@@ -228,7 +223,7 @@ export const Nutrition: React.FC = () => {
         setSelectedImage(lastMeal.image || null);
         setSatietyLevel(lastMeal.satietyLevel || 'недоедание');
         setStateRating(lastMeal.stateRating || 3);
-        setMealTime(lastMeal.mealTime || mealData[mealType as keyof typeof mealData].time);
+        setMealTime(lastMeal.mealTime || mealData[mealType].time);
       }
     }
   };
@@ -283,7 +278,7 @@ export const Nutrition: React.FC = () => {
 
   const handleCompleteMeal = () => {
     // Сохраняем данные о приеме пищи
-    const mealData = {
+    const mealData: CompletedMeal = {
       date: new Date().toISOString(),
       mealType: selectedMeal,
       macronutrients,
@@ -296,7 +291,7 @@ export const Nutrition: React.FC = () => {
 
     // Получаем существующие данные о питании
     const existingNutritionData = localStorage.getItem('nutritionData');
-    const nutritionData = existingNutritionData ? JSON.parse(existingNutritionData) : [];
+    const nutritionData: CompletedMeal[] = existingNutritionData ? JSON.parse(existingNutritionData) : [];
     
     // Добавляем новый прием пищи
     nutritionData.push(mealData);

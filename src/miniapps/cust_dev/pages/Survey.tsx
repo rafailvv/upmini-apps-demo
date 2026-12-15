@@ -1,13 +1,15 @@
+import { PrivacyConsent } from '../components/PrivacyConsent';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SURVEY_CONFIG } from '../utils/surveyConfig';
 import { SurveySchema } from '../utils/validation';
+import type { SurveyPayload } from '../types/survey';
 import type { SurveyFormData } from '../utils/validation';
 import { submitToAPI } from '../utils/storage';
 import { runSanityTests } from '../utils/multiSelection';
 import { SectionHeader } from '../components/SectionHeader';
-import { Pill } from '../components/Pill';
+import { SurveyFrame } from '../components/SurveyFrame';
 import { OTHER_OPTION, QuestionField } from '../components/QuestionField';
 import { isTelegramMiniApp, initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { useTelegramBack } from '../../../utils/useTelegramBack';
@@ -48,6 +50,7 @@ export default function Survey() {
     }
     return "light";
   });
+  const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
   const [otherAnswers, setOtherAnswers] = useState<Record<string, string>>({});
@@ -104,7 +107,7 @@ export default function Survey() {
 
   const steps = SURVEY_CONFIG.steps;
   const totalSteps = steps.length;
-  const progress = Math.round(((currentStep + 1) / totalSteps) * 100);
+
 
   // учёт времени на шаг
   useEffect(() => {
@@ -150,7 +153,7 @@ export default function Survey() {
 
   useTelegramBack(currentStep > 0 && currentStep < totalSteps ? handleBack : undefined, isSubmitting);
 
-  function buildPayload(values: SurveyFormData) {
+  function buildPayload(values: SurveyFormData): SurveyPayload {
     const otherInputs = Object.fromEntries(Object.entries(otherAnswers)
       .filter(([id, answer]) => {
         const selection = values[id];
@@ -174,7 +177,7 @@ export default function Survey() {
   }
 
   async function handleSubmit() {
-    if (submitting.current) return;
+    if (submitting.current || !consent) return;
     submitting.current = true;
     setIsSubmitting(true);
 
@@ -192,7 +195,7 @@ export default function Survey() {
           ? selection.map((option) => option === OTHER_OPTION ? answer : option)
           : answer;
       }
-      await submitToAPI(answers);
+      await submitToAPI(answers, consent);
 
       setCurrentStep(totalSteps);
       try {
@@ -204,7 +207,7 @@ export default function Survey() {
       console.error('Ошибка при отправке формы:', error);
       
       // Оставляем ответы на экране, чтобы пользователь мог повторить отправку
-      alert('Произошла ошибка при отправке данных. Попробуйте еще раз.');
+      alert('Произошла ошибка при отправке данных. Попробуйте еще раз');
     } finally {
       submitting.current = false;
       setIsSubmitting(false);
@@ -214,31 +217,7 @@ export default function Survey() {
   const StepView = useMemo(() => steps[currentStep], [steps, currentStep]);
 
   return (
-    <div className={`custdev-survey min-h-screen p-4 sm:p-6 md:p-8 ${theme === "dark" ? "custdev-dark bg-gray-900 text-white" : "bg-gray-50 text-gray-900"} telegram-miniapp`}>
-      {/* Header */}
-      <header className="max-w-3xl mx-auto flex items-center gap-3 mb-6">
-        <img src={SURVEY_CONFIG.brand.logoUrl} alt={SURVEY_CONFIG.brand.name} className="w-16 h-16 rounded-2xl shadow" />
-        <div>
-          <h1 className="text-2xl font-bold">{SURVEY_CONFIG.title}</h1>
-          <p className="text-sm opacity-80">{SURVEY_CONFIG.subtitle}</p>
-        </div>
-      </header>
-
-      <div className={`max-w-4xl mx-auto rounded-2xl shadow-lg border ${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}>
-        <div className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Шаг {Math.min(currentStep + 1, totalSteps)} из {totalSteps}</h2>
-            <div className="flex items-center gap-2">
-              <Pill>~5 минут</Pill>
-            </div>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-            <div 
-              className="custdev-progress-bar bg-black h-2 rounded-full" 
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            ></div>
-          </div>
-
+    <SurveyFrame title={SURVEY_CONFIG.title} subtitle={SURVEY_CONFIG.subtitle} theme={theme} currentStep={currentStep} totalSteps={totalSteps}>
           {/* Основной контент шага */}
           {currentStep < totalSteps ? (
             <div>
@@ -258,6 +237,7 @@ export default function Survey() {
                 })}
               </div>
 
+              {currentStep === totalSteps - 1 && <PrivacyConsent checked={consent} onChange={setConsent} />}
               {/* Навигация */}
               <div className="flex items-center justify-between mt-8">
                 {currentStep > 0 && (
@@ -281,7 +261,7 @@ export default function Survey() {
                 ) : (
                   <button
                     onClick={handleSubmit}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !consent}
                     className={`flex items-center gap-1 px-6 py-2 rounded-lg custdev-submit-button ${
                       isSubmitting ? 'cursor-not-allowed' : ''
                     }`}
@@ -306,24 +286,6 @@ export default function Survey() {
             </div>
           )}
 
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer className="max-w-3xl mx-auto text-xs opacity-70 mt-8 mb-4">
-        <p>
-          По всем вопросам можно обращаться{' '}
-          <a 
-            href="https://t.me/avotaangi" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline"
-          >
-            сюда
-          </a>
-          {' '}или на почту info@upmini.app
-        </p>
-      </footer>
-    </div>
+    </SurveyFrame>
   );
 }

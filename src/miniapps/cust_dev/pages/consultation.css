@@ -1,0 +1,296 @@
+.consultation-form {
+  --line: #dce1ea;
+  --surface: #f7f9fc;
+  --accent: #244eb0;
+  --selected: #edf3ff;
+  --muted: #647189;
+}
+.custdev-dark .consultation-form {
+  color-scheme: dark;
+  --line: #48566c;
+  --surface: #2b374b;
+  --accent: #a4c6ff;
+  --selected: #243f66;
+  --muted: #bac6d8;
+}
+.consultation-form .brief-question {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.consultation-form .brief-question h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .consultation-form .brief-question h3 {
+    font-size: 17px;
+  }
+}
+.brief-help {
+  font-size: 14px;
+  color: var(--muted);
+  margin: -4px 0 12px;
+}
+.consultation-form .brief-field {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 14px;
+}
+.consultation-form .brief-field small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.consultation-form .brief-field :is(input, textarea) {
+  display: block;
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.45;
+  padding: 9px 10px;
+  width: 100%;
+  margin: 6px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  scroll-margin: 16px;
+}
+.consultation-form .brief-field textarea {
+  resize: vertical;
+  min-height: 100px;
+  field-sizing: content;
+  max-height: 300px;
+}
+.consultation-form .brief-field :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.92;
+}
+.consultation-form .brief-field :is(input, textarea):focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.brief-options {
+  display: grid;
+  gap: 7px;
+}
+.consultation-form .brief-choice {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-height: 46px;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.consultation-form .brief-choice.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--selected);
+  font-weight: 500;
+}
+.consultation-form .brief-choice input {
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+@media (hover: hover) {
+  .brief-choice:not(.selected):hover {
+    background: var(--surface);
+  }
+}
+.brief-choice:has(:focus-visible),
+.consultation-form button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.brief-repeat {
+  margin-top: 12px;
+  position: relative;
+}
+.brief-repeat + .brief-repeat {
+  margin-top: 18px;
+}
+.brief-repeat b {
+  font-weight: 600;
+  font-size: 14px;
+  padding-right: 34px;
+  line-height: 1.45;
+}
+.consultation-form button {
+  min-height: 44px;
+  font-size: 15px;
+  border-radius: 11px;
+}
+.consultation-form .brief-add {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  color: var(--accent);
+  padding: 10px;
+}
+.consultation-form .brief-remove {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+.custdev-dark .consultation-form .brief-remove {
+  color: #ffabb2;
+}
+.brief-note {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.brief-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+.brief-nav button[type="submit"] {
+  flex: 1;
+}
+.brief-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 46px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 15px;
+}
+.brief-upload:focus-within {
+  outline: 2px solid var(--accent);
+}
+.brief-upload input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.consultation-form .brief-field:not(:has(> span)) {
+  margin-top: 0;
+}
+.consultation-form .brief-field > span:has(+ textarea) {
+  display: block;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.brief-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.consultation-form .brief-suggestions button {
+  font-size: 14px;
+  min-height: 38px;
+  overflow-wrap: anywhere;
+  padding: 6px 11px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.brief-repeat .brief-field {
+  margin-top: 9px;
+}
+
+.brief-extra summary {
+  display: block;
+  color: var(--accent);
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  padding: 8px 0 0;
+  min-height: 30px;
+  border: none;
+  text-align: left;
+}
+.brief-extra summary {
+  display: list-item;
+}
+
+.brief-celebration {
+  display: block;
+  width: 160px;
+  height: 110px;
+  margin: 0 auto 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brief-seal {
+    transform-origin: 80px 55px;
+    animation: brief-pop 0.48s cubic-bezier(0.2, 0.8, 0.24, 1.35) both;
+  }
+  .brief-check {
+    stroke-dasharray: 1;
+    animation: brief-tick 0.34s 0.22s ease-out both;
+  }
+  .brief-ray {
+    animation: brief-burst 0.85s 0.25s ease-out both;
+  }
+  .brief-celebration g:nth-child(even) .brief-ray {
+    animation-delay: 0.34s;
+  }
+}
+@keyframes brief-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes brief-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes brief-burst {
+  0% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}

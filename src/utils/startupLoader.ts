@@ -11,10 +11,18 @@ export function setStartupStage(stage: number): void {
   const loader = document.getElementById('startup-loader');
   const status = document.getElementById('startup-status');
   const progress = document.getElementById('startup-progress');
-  if (status) status.textContent = STAGES[safeStage];
+  if (status) {
+    status.textContent = document.documentElement.dataset.survey === 'consultation'
+      ? 'Загружаем анкету…'
+      : STAGES[safeStage];
+  }
   if (progress) {
     const value = Math.round(((safeStage + 1) / STAGES.length) * 100);
-    progress.style.width = `${value}%`;
+    if (progress.classList.contains('startup-progress')) {
+      progress.style.setProperty('--startup-progress', `${value}%`);
+    } else {
+      progress.style.width = `${value}%`;
+    }
     progress.setAttribute('aria-valuenow', String(value));
   }
   if (loader) loader.dataset.stage = String(safeStage);

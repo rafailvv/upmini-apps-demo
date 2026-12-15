@@ -5,31 +5,14 @@ import { getFavorites, subscribeToFavoritesUpdates, toggleFavorite as toggleGlob
 import { Sidebar } from '../components/Sidebar';
 import { getMenuItems, getTagsForItem, type MenuItem } from '../utils/dataLoader';
 import { loadThemeSettings, applyThemeSettings } from '../utils/themeLoader';
-
-interface CartItem {
-  id: number;
-  name: string;
-  price: number;
-  quantity: number;
-  addons?: string[];
-  comment?: string;
-  selectedAddons?: number[];
-}
-
-// Импортируем функции из MenuList.tsx
-import { 
-  addToGlobalCart, 
-  getGlobalCart, 
-  removeFromGlobalCart,
-  subscribeToCartUpdates 
-} from './MenuList';
+import { useCart, addToGlobalCart, removeFromGlobalCart } from '../utils/cart';
 
 // Все доступные блюда из меню
 const allMenuItems: MenuItem[] = getMenuItems();
 
 export const Favorites: React.FC = () => {
   const navigate = useNavigate();
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useCart();
   const [, setForceUpdate] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -48,23 +31,9 @@ export const Favorites: React.FC = () => {
     
     loadTheme();
     
-    // Подписываемся на изменения корзины
-    const unsubscribeCart = subscribeToCartUpdates(() => {
-      setCart(getGlobalCart());
+    return subscribeToFavoritesUpdates(() => {
+      setForceUpdate(prev => prev + 1);
     });
-
-    // Подписываемся на изменения избранного
-    const unsubscribeFavorites = subscribeToFavoritesUpdates(() => {
-      setForceUpdate(prev => prev + 1); // Принудительно обновляем компонент
-    });
-
-    // Загружаем текущее состояние корзины
-    setCart(getGlobalCart());
-
-    return () => {
-      unsubscribeCart();
-      unsubscribeFavorites();
-    };
   }, []);
 
   // Создаем объект для быстрой проверки товаров в корзине

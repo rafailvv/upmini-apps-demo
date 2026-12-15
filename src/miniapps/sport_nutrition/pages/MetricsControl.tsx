@@ -88,7 +88,7 @@ export const MetricsControl: React.FC = () => {
     }
   }, []);
 
-  const handleInputChange = (field: keyof UserData, value: any) => {
+  const handleInputChange = <K extends keyof UserData>(field: K, value: UserData[K]) => {
     const newData = { ...userData, [field]: value };
     setUserData(newData);
     localStorage.setItem('userData', JSON.stringify(newData));

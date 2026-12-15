@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { SURVEY_CONFIG } from './surveyConfig';
-import { QuestionType } from '../types/survey';
+import { QuestionType, type SurveyAnswer } from '../types/survey';
 
 // Схема валидации на основе SURVEY_CONFIG
-const schemaShape = {} as Record<string, any>;
+const schemaShape: Record<string, z.ZodType<SurveyAnswer, SurveyAnswer>> = {};
 
 for (const step of SURVEY_CONFIG.steps) {
   for (const q of step.questions) {
@@ -32,7 +32,7 @@ for (const step of SURVEY_CONFIG.steps) {
           : z.union([z.string(), z.undefined()]);
         break;
       case QuestionType.LONGTEXT: {
-        let s: any = q.required 
+        let s = q.required
           ? z.union([z.string().min(1, "Заполните данное поле"), z.undefined()]).refine((val) => val !== undefined && val !== "", "Заполните данное поле")
           : z.union([z.string(), z.undefined()]);
         if (q.maxLength) s = s.refine((v: string | undefined) => !v || v.length <= q.maxLength!, { message: "Заполните данное поле" });

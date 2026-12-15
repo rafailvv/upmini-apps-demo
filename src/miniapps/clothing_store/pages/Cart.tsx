@@ -1,39 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getGlobalCart, updateGlobalCartItem, subscribeToCartUpdates } from './MenuList';
+import { useCart, updateGlobalCartItem, type CartItem } from '../utils/cart';
 import { initTelegramMiniApp } from '../../../utils/telegramUtils';
 import { calculateAddonsPrice, getAddons } from '../utils/dataLoader';
 import '../styles.css';
 
-interface CartItem {
-  id: number;
-  name: string;
-  price: number;
-  quantity: number;
-  addons?: string[];
-  image?: string;
-  comment?: string;
-  selectedAddons?: number[];
-}
-
 export const Cart: React.FC = () => {
   const navigate = useNavigate();
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const cartItems = useCart();
   const [selectedTip, setSelectedTip] = useState<string>('');
   const [customTip, setCustomTip] = useState<string>('');
   const [selectedPaymentType, setSelectedPaymentType] = useState<'full' | 'split' | null>(null);
-
-  // Подписываемся на обновления корзины
-  useEffect(() => {
-    const unsubscribe = subscribeToCartUpdates(() => {
-      setCartItems(getGlobalCart());
-    });
-    
-    // Инициализируем корзину
-    setCartItems(getGlobalCart());
-    
-    return unsubscribe;
-  }, []);
 
   // Инициализация Telegram MiniApp
   useEffect(() => {

@@ -519,7 +519,7 @@ export const Workouts: React.FC = () => {
             <div className="modal-content">
               <div className="modal-icon">✅</div>
               <h2>Тренировка завершена!</h2>
-              <p>Отличная работа! Вы успешно завершили тренировку.</p>
+              <p>Отличная работа! Вы успешно завершили тренировку</p>
               <div className="modal-stats">
                 <div className="stat-item">
                   <span className="stat-label">Выполнено упражнений:</span>

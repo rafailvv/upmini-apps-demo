@@ -246,10 +246,10 @@ declare global {
         readTextFromClipboard: (callback?: (data: string | null) => void) => void;
         requestWriteAccess: (callback?: (access: boolean) => void) => void;
         requestContact: (callback?: (contact: { phone_number: string; first_name: string; last_name?: string; user_id?: number } | null) => void) => void;
-        invokeCustomMethod: (method: string, params?: any, callback?: (result: any) => void) => void;
-        invokeCustomMethodAsync: (method: string, params?: any) => Promise<any>;
-        onEvent: (eventType: string, eventHandler: (event: any) => void) => void;
-        offEvent: (eventType: string, eventHandler: (event: any) => void) => void;
+        invokeCustomMethod: (method: string, params?: Record<string, unknown>, callback?: (result: unknown) => void) => void;
+        invokeCustomMethodAsync: (method: string, params?: Record<string, unknown>) => Promise<unknown>;
+        onEvent: (eventType: string, eventHandler: (event: unknown) => void) => void;
+        offEvent: (eventType: string, eventHandler: (event: unknown) => void) => void;
         setHeaderColor: (color: string) => void;
         setBackgroundColor: (color: string) => void;
         enableClosingConfirmation: () => void;

@@ -5,6 +5,7 @@ import './App.css';
 import Survey from './miniapps/cust_dev/pages/Survey';
 import { finishStartup, setStartupStage } from './utils/startupLoader';
 
+const Consultation = lazy(() => import('./miniapps/cust_dev/pages/Consultation'));
 const DemoRoutes = lazy(() => import('./components/DemoRoutes'));
 
 function StartupReady() {
@@ -43,6 +44,7 @@ function App() {
         <Suspense fallback={null}>
           <Routes>
             {window.location.hostname === 'quiz.miniapp.upmini.app' && <Route path="/" element={<Survey />} />}
+            <Route path="/consultation" element={<Consultation />} />
             <Route path="*" element={<DemoRoutes />} />
           </Routes>
           <StartupReady />

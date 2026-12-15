@@ -1,21 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { CompletedMeal } from '../nutritionTypes';
 import '../styles.css';
-
-interface CompletedMeal {
-  date: string;
-  mealType: string;
-  mealTime: string;
-  satietyLevel: string;
-  mealDescription: string;
-  stateRating: number;
-  selectedImage?: string;
-  macronutrients?: {
-    proteins: number;
-    fats: number;
-    carbohydrates: number;
-  };
-}
 
 const NutritionHistory: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +13,7 @@ const NutritionHistory: React.FC = () => {
     if (nutritionData) {
       try {
         const meals = JSON.parse(nutritionData);
-        const validMeals = Array.isArray(meals) ? meals : [];
+        const validMeals: CompletedMeal[] = Array.isArray(meals) ? meals : [];
         setCompletedMeals(validMeals);
         
         // Группируем приемы пищи по дате и создаем нумерацию

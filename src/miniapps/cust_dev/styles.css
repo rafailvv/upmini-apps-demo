@@ -1,3 +1,18 @@
+/* The global flex body otherwise shrink-wraps the entire survey on desktop. */
+#root:has(.custdev-survey) {
+  width: 100%;
+  min-width: 0;
+}
+.custdev-survey > header,
+.custdev-survey > footer,
+.custdev-survey > div {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.custdev-survey > header {
+  padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+}
 /* Стили для анкеты CustDev */
 
 .custdev-survey {
@@ -631,4 +646,22 @@
   justify-content: center !important;
   flex-shrink: 0;
   font-size: 14px !important;
+}
+
+.custdev-survey .survey-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.survey-consent label, .survey-consent input { cursor: pointer; }
+.survey-consent input { flex: none; margin-top: 1px; }
+.survey-consent a { color: #244eb0; text-decoration: underline; text-underline-offset: 3px; }
+.custdev-dark .survey-consent a { color: #a4c6ff; }
+.custdev-survey .custdev-submit-button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: none !important;
 }

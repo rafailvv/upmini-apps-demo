@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini Apps Demo</title>
+    <title>Upmini.app</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <style>
       #startup-loader { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: #07192a; color: #fff; font: 500 13px/1.4 Manrope, sans-serif; transition: opacity .2s ease; }
       #startup-loader.startup-loader--hide { opacity: 0; pointer-events: none; }
@@ -19,11 +19,16 @@
 <body>
     <div id="startup-loader" role="status" aria-live="polite">
       <div class="startup-panel">
-        <span id="startup-status">Загружаем интерфейс</span>
+        <span id="startup-status">Загружаем…</span>
         <div class="startup-track" role="progressbar" aria-label="Открытие приложения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><div id="startup-progress"></div></div>
       </div>
     </div>
     <script>
+      if (/^\/consultation\/?$/.test(location.pathname)) {
+        document.documentElement.dataset.survey = 'consultation';
+        document.title = 'Мини-приложение для записи на консультацию';
+        document.getElementById('startup-status').textContent = 'Загружаем анкету…';
+      }
       window.setTimeout(function () {
         var loader = document.getElementById('startup-loader');
         if (!loader || loader.classList.contains('startup-loader--hide')) return;

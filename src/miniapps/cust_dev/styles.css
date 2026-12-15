@@ -1,3 +1,18 @@
+/* The global flex body otherwise shrink-wraps the entire survey on desktop. */
+#root:has(.custdev-survey) {
+  width: 100%;
+  min-width: 0;
+}
+.custdev-survey > header,
+.custdev-survey > footer,
+.custdev-survey > div {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.custdev-survey > header {
+  padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+}
 /* Стили для анкеты CustDev */
 
 .custdev-survey {

@@ -4,8 +4,7 @@
   --accent: #244eb0;
   --selected: #edf3ff;
   --muted: #647189;
-  max-width: 680px;
-  margin: auto;
+
 }
 .custdev-dark .consultation-form {
   color-scheme: dark;
@@ -16,17 +15,12 @@
   --muted: #bac6d8;
 }
 .consultation-form .brief-question {
-  padding: 21px 0;
-  line-height: 1.4;
   text-align: left;
 }
-.brief-question + .brief-question {
-  border-top: 1px solid var(--line);
-}
-.consultation-form .brief-question h3 {
-  font-size: 16px;
-  line-height: 1.4;
-  margin: 0 0 12px;
+.brief-help {
+  font-size: 14px;
+  color: var(--muted);
+  margin: -4px 0 12px;
 }
 .consultation-form .brief-field {
   display: block;
@@ -45,12 +39,12 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 1.45;
-  padding: 11px 12px;
+  padding: 9px 10px;
   width: 100%;
   margin: 6px 0 0;
   border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: transparent;
   color: inherit;
   scroll-margin: 16px;
 }
@@ -78,11 +72,11 @@
   align-items: center;
   text-align: left;
   min-height: 46px;
-  gap: 11px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   line-height: 1.35;
 }
@@ -112,8 +106,7 @@
   margin-top: 20px;
 }
 .brief-repeat + .brief-repeat {
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
+  margin-top: 28px;
 }
 .brief-repeat b {
   font-weight: 600;
@@ -161,8 +154,8 @@
   position: relative;
   min-height: 46px;
   border: 1px dashed var(--line);
-  border-radius: 11px;
-  background: var(--surface);
+  border-radius: 8px;
+  background: transparent;
   color: var(--accent);
   font-weight: 500;
   font-size: 15px;
@@ -178,16 +171,15 @@
   height: 100%;
   opacity: 0;
 }
-.brief-question:first-child {
-  padding-top: 6px;
+.consultation-form .brief-field:not(:has(> span)) {
+  margin-top: 0;
 }
-@media (min-width: 640px) {
-  .consultation-form .brief-question {
-    padding: 25px 0;
-  }
-  .consultation-form {
-    padding: 16px 0;
-  }
+.consultation-form .brief-field > span:has(+ textarea) {
+  display:block;
+  line-height:1.45;
+  font-weight:400;
+  color:var(--muted);
+  margin-bottom:8px;
 }
 .brief-suggestions {
   display: flex;

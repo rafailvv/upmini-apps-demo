@@ -28,16 +28,16 @@ export function SurveyFrame({
         <img
           src={SURVEY_CONFIG.brand.logoUrl}
           alt={SURVEY_CONFIG.brand.name}
-          className="w-16 h-16 rounded-2xl shadow"
+          className="w-16 h-16 shrink-0 rounded-2xl shadow"
         />
         <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold leading-tight mb-1">{title}</h1>
           <p className="text-sm opacity-80">{subtitle}</p>
         </div>
       </header>
 
       <div
-        className={`max-w-4xl mx-auto rounded-2xl shadow-lg border ${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}
+        className={`max-w-3xl mx-auto rounded-2xl shadow-lg border ${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}
       >
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">

@@ -6,11 +6,16 @@ import { SectionHeader } from "../components/SectionHeader";
 import { useTelegramBack } from "../../../utils/useTelegramBack";
 import options from "../utils/consultation.json";
 
-const title = "Анкета для записи на консультацию";
+const title = "Мини-приложение для записи на консультацию";
 const steps = [
   "О вашем проекте",
   "Услуги и расписание",
   "Настройки и оформление",
+];
+const descriptions = [
+  "Укажите, как с вами связаться и кто будет проводить консультации.",
+  "Добавьте услуги, укажите, где и когда проходят встречи и как их оплатить.",
+  "Выберите, что спросить у клиентов и как подтверждать их запись.",
 ];
 const button = "px-3 py-2 rounded-lg text-sm";
 type Row = Record<string, string>;
@@ -84,8 +89,8 @@ function Card({
   optional?: boolean;
 }) {
   return (
-    <section className="brief-question">
-      <h3 className="mb-2 font-semibold">
+    <section className="custdev-question-card brief-question p-3 border rounded-2xl">
+      <h3 className="text-sm font-medium mb-3">
         {label}
         {!optional && <span className="ml-1 text-red-500">*</span>}
       </h3>
@@ -470,7 +475,7 @@ export default function Consultation() {
   return (
     <SurveyFrame
       title={title}
-      subtitle="По вашим ответам мы настроим запись клиентов в мини-приложении"
+      subtitle="Расскажите о своих услугах и расписании. По вашим ответам мы настроим запись для клиентов."
       theme={theme}
       currentStep={step}
       totalSteps={3}
@@ -496,8 +501,8 @@ export default function Consultation() {
         </div>
       ) : (
         <form className="consultation-form" onSubmit={submit}>
-          <SectionHeader title={steps[step]} description={saved} />
-          <fieldset disabled={busy} className="min-w-0" key={step}>
+          <SectionHeader title={steps[step]} description={descriptions[step]} />
+          <fieldset disabled={busy} className="min-w-0 space-y-4" key={step}>
             {step === 0 && (
               <>
                 <Card label="Электронная почта">
@@ -509,8 +514,8 @@ export default function Consultation() {
                 <Card label="2. Расскажите о себе или компании">
                   {field(
                     "about",
-                    "",
-                    "Кому вы помогаете и в чём ваш опыт?",
+                    "Этот текст увидят клиенты на главной странице.",
+                    "Кому вы помогаете? С какими вопросами к вам обращаются?",
                     "area",
                   )}
                 </Card>
@@ -532,6 +537,7 @@ export default function Consultation() {
                   {list("services")}
                 </Card>
                 <Card label="5. Как проходят консультации?">
+                  <p className="brief-help">Можно выбрать несколько форматов.</p>
                   {choices("formats")}
                   {field(
                     "place",
@@ -545,7 +551,7 @@ export default function Consultation() {
                 <Card label="6. Когда к вам можно записаться?">
                   {field(
                     "schedule",
-                    "Укажите дни, часы, часовой пояс и перерывы",
+                    "Укажите дни, часы, часовой пояс и перерывы. Если графики разные, опишите каждый отдельно.",
                     "Пн–пт, 10:00–19:00 по Москве, между встречами 15 минут",
                     "area",
                   )}
@@ -575,6 +581,7 @@ export default function Consultation() {
             {step === 2 && (
               <>
                 <Card label="8. Что спросить у клиента?">
+                  <p className="brief-help">Отметьте данные, которые клиент должен будет указать при записи.</p>
                   {choices("fields")}
                   {a.fields.includes("Другое") &&
                     field("other", "Свои вопросы", "", "area")}
@@ -667,6 +674,7 @@ export default function Consultation() {
                 {error}
               </p>
             )}
+            <p className="brief-note" role="status">{saved}</p>
             <div className="brief-nav">
               {step > 0 ? (
                 <button

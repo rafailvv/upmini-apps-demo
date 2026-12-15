@@ -22,6 +22,7 @@ const button = "px-3 py-2 rounded-lg text-sm";
 type Row = Record<string, string>;
 type FileData = { name: string; data: string };
 type Answers = {
+  telegram?: string;
   email: string;
   name: string;
   about: string;
@@ -104,7 +105,7 @@ function Card({
 }) {
   return (
     <section className="custdev-question-card brief-question p-3 border rounded-2xl">
-      <h3 className="text-sm font-medium mb-3">
+      <h3 className="mb-3">
         {label}
         {!optional && <span className="ml-1 text-red-500">*</span>}
       </h3>
@@ -135,7 +136,18 @@ export default function Consultation() {
   const key =
     "custdev:consultation:v1:" +
     (tg?.initDataUnsafe?.user?.id ?? (initData ? "telegram" : "browser"));
-  const [draft, setDraft] = useState(() => restore(key));
+  function newDraft() {
+    const draft = blank();
+    const username = tg?.initDataUnsafe?.user?.username;
+    draft.answers.telegram = username ? "@" + username : "";
+    return draft;
+  }
+  const [draft, setDraft] = useState(() => {
+    const saved = restore(key);
+    if (saved.answers.telegram === undefined)
+      saved.answers.telegram = newDraft().answers.telegram;
+    return saved;
+  });
   const { step, answers: a } = draft;
   const solo = a.team === options.team[0];
   const visiblePeople = solo ? a.people.slice(0, 1) : a.people;
@@ -214,6 +226,10 @@ export default function Consultation() {
           consent,
           answers: {
             ...a,
+            telegram: (a.telegram ?? "")
+              .trim()
+              .replace(/^(?:https?:\/\/)?t\.me\//i, "")
+              .replace(/\/$/, ""),
             people: visiblePeople,
             services: a.services.map((service) => {
               return visiblePeople.length === 1
@@ -278,13 +294,14 @@ export default function Consultation() {
         label ||
         (
           {
+            telegram: "Ваш Telegram",
             email: "Электронная почта",
             name: "Название мини-приложения",
             about: "О себе или компании",
             schedule: "Расписание",
           } as Row
         )[k],
-      maxLength: type === "email" ? 254 : 3000,
+      maxLength: k === "telegram" ? 64 : type === "email" ? 254 : 3000,
       "data-key": k,
       className: "block w-full min-w-0 p-2 mt-1 border rounded-lg text-base",
       onChange: (
@@ -325,8 +342,16 @@ export default function Consultation() {
                   ? "name"
                   : "off"
             }
+            autoCapitalize={k === "telegram" ? "none" : undefined}
+            spellCheck={k === "telegram" ? false : undefined}
             type={type}
-            pattern={type === "email" ? ".+@.+[.].+" : undefined}
+            pattern={
+              k === "telegram"
+                ? "\\s*(?:@|(?:https?://)?t\\.me/)?[a-zA-Z][a-zA-Z0-9_]{0,31}/?\\s*"
+                : type === "email"
+                  ? ".+@.+[.].+"
+                  : undefined
+            }
             min={k === "minutes" ? 1 : 0}
             max={k === "minutes" ? 9999 : 999999999}
             inputMode={type === "number" ? "numeric" : undefined}
@@ -561,7 +586,7 @@ export default function Consultation() {
             onClick={() => {
               setSent(false);
               setConsent(false);
-              setDraft(blank());
+              setDraft(newDraft());
               entered.current = Date.now();
             }}
           >
@@ -574,6 +599,15 @@ export default function Consultation() {
           <fieldset disabled={busy} className="min-w-0 space-y-4" key={step}>
             {step === 0 && (
               <>
+                <Card label="Ваш Telegram" optional>
+                  {field(
+                    "telegram",
+                    "",
+                    "@username или t.me/username",
+                    "text",
+                    false,
+                  )}
+                </Card>
                 <Card label="Электронная почта">
                   {field("email", "", "name@example.ru", "email")}
                 </Card>
@@ -668,8 +702,7 @@ export default function Consultation() {
                 </Card>
                 <Card label="10. Материалы и оформление" optional>
                   <p className="text-sm mb-3">
-                    Логотип и фотографии. До трёх файлов JPG, PNG или PDF общим
-                    размером до 3 МБ
+                    До трёх файлов JPG, PNG или PDF общим размером до 3&nbsp;МБ
                   </p>
                   {a.files.map((file, i) => (
                     <div

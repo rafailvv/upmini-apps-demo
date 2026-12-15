@@ -15,6 +15,18 @@
 }
 .consultation-form .brief-question {
   text-align: left;
+  overflow-wrap: anywhere;
+}
+.consultation-form .brief-question h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .consultation-form .brief-question h3 {
+    font-size: 17px;
+  }
 }
 .brief-help {
   font-size: 14px;
@@ -27,7 +39,7 @@
   font-weight: 500;
   margin-top: 14px;
 }
-.brief-field small {
+.consultation-form .brief-field small {
   color: var(--muted);
   font-size: 13px;
   font-weight: 400;
@@ -110,7 +122,9 @@
 }
 .brief-repeat b {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14px;
+  padding-right: 34px;
+  line-height: 1.45;
 }
 .consultation-form button {
   min-height: 44px;
@@ -210,10 +224,7 @@
 .brief-repeat .brief-field {
   margin-top: 9px;
 }
-.brief-repeat b {
-  font-size: 14px;
-  padding-right: 34px;
-}
+
 .brief-extra summary {
   display: block;
   color: var(--accent);
